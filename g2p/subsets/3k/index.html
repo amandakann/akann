@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gloss2Parse evaluation &middot; subset 3k</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; }
+#hdr { padding: 8px 16px; background: #2c3e50; color: #fff; display: flex; align-items: baseline; gap: 16px; }
+#hdr h1 { margin: 0; font-size: 1.1em; }
+#hdr a { color: #cfe3f2; font-size: 0.85em; }
+#pages { font: inherit; font-size: 0.85em; padding: 2px 4px; border-radius: 3px; }
+.ctl { margin: 16px 16px 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+#models { margin-top: 12px; align-items: flex-start; gap: 12px; }
+#models .mlbl { display: flex; flex-direction: column; gap: 6px; }
+#models .mlbl button { padding: 2px 8px; }
+#models .allnone { display: grid; justify-items: start; gap: 4px; }
+#models .stack { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ctl .lbl { min-width: 4.5em; }
+.ctl .sep { width: 10px; }
+.ctl .hint { font-size: 0.75em; color: #777; white-space: nowrap; }
+.ctl button { font: inherit; font-size: 0.85em; padding: 4px 10px; border: 1px solid #bbb; background: #fff; border-radius: 3px; cursor: pointer; }
+.ctl button.on { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+table.grid { margin: 0; font-size: 0.85em; }
+.grid th, .grid td { padding: 0; border: 1px solid #ddd; }
+.grid th { padding: 3px 8px; font-weight: normal; color: #444; background: #f5f7f8; }
+.grid th::after { content: none; }
+.grid th.corner { font-weight: bold; color: #2c3e50; }
+.grid th.rh { text-align: right; }
+.grid tr:hover td { background: none; }
+.grid td.cell { cursor: pointer; text-align: center; min-width: 5.2em; padding: 4px 8px; font-variant-numeric: tabular-nums; color: #555; }
+.grid td.cell:hover { outline: 2px solid #2980b9; outline-offset: -2px; }
+.grid td.cell.on { background: #2c3e50; color: #fff; }
+.grid td.cell small { display: block; font-size: 0.75em; opacity: 0.7; font-weight: normal; }
+.grid td.empty { background: repeating-linear-gradient(45deg, #fafafa, #fafafa 4px, #f0f0f0 4px, #f0f0f0 8px); }
+table { border-collapse: collapse; font-size: 0.9em; margin: 16px; }
+th { background: #ecf0f1; padding: 6px 12px; border: 1px solid #bbb; text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }
+th:hover { background: #dde4e6; }
+th .model { font-weight: normal; font-size: 0.9em; color: #555; }
+thead th { vertical-align: bottom; }
+th::after { content: '\2003'; opacity: 0.35; }
+th[data-sort="asc"]::after { content: ' \25B2'; opacity: 1; }
+th[data-sort="desc"]::after { content: ' \25BC'; opacity: 1; }
+td { padding: 5px 12px; border: 1px solid #ddd; }
+tr:hover td { background: #f5f5f5; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.best { font-weight: bold; background: #e8f4ea; }
+td.missing { color: #aaa; }
+.partial { cursor: help; }
+tfoot td { font-weight: bold; border-top: 2px solid #bbb; background: #f0f4f6; }
+tfoot td.best { background: #d6ecda; }
+a { color: #2980b9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="hdr"><h1>Gloss2Parse evaluation &middot; subset 3k</h1><a href="../../index.html">&larr; full evaluation</a><select id="pages" onchange="if (this.value) location.href = this.value"><option value="">model pages&hellip;</option><optgroup label="parse_align"><option value="align/index.html">align</option></optgroup></select></div>
+<div id="ctl" class="ctl"></div>
+<div id="models" class="ctl"></div>
+<table><thead></thead><tbody></tbody><tfoot></tfoot></table>
+<script>
+const DATA = {"conditions": ["align"], "heads": [["align", ""]], "grids": [{"label": "parse_align", "cols": [["align", "gloss\u2013translation alignment, projected from the parsed translation"]], "rows": [["UDPipe + simalign", "no --name-suffix"]], "cells": [[0]]}], "default_shown": ["align"], "metrics": ["upos", "uas", "las", "clas", "corelas", "deprel"], "labels": {"upos": "UPOS", "uas": "UAS", "las": "LAS", "clas": "CLAS", "corelas": "CoreLAS", "deprel": "deprel"}, "rows": [{"name": "ae", "treebank": "Avestan-Old", "group": "19", "sents": "24/24", "tokens": 317, "cells": [{"upos": 0.7097791798107256, "uas": 0.5520504731861199, "las": 0.3785488958990536, "clas": 0.39299610894941633, "corelas": 0.34, "deprel": 0.5078864353312302, "links": {"upos": "align/upos/ae.html", "deprel": "align/deprel/ae.html"}}]}, {"name": "arh", "treebank": "Ika-ChibErgIS", "group": "", "sents": "357/357", "tokens": 3010, "cells": [{"upos": 0.41727574750830565, "uas": 0.246843853820598, "las": 0.12192691029900332, "clas": 0.11516414799374675, "corelas": 0.2185089974293059, "deprel": 0.32192691029900333, "links": {"upos": "align/upos/arh.html", "deprel": "align/deprel/arh.html"}}]}, {"name": "bej", "treebank": "Beja-Autogramm", "group": "", "sents": "192/192", "tokens": 3003, "cells": [{"upos": 0.6267066267066267, "uas": 0.3173493173493174, "las": 0.1958041958041958, "clas": 0.2003853564547206, "corelas": 0.32274247491638797, "deprel": 0.45787545787545786, "links": {"upos": "align/upos/bej.html", "deprel": "align/deprel/bej.html"}}]}, {"name": "bgs", "treebank": "Tagabawa-GJA", "group": "19", "sents": "125/125", "tokens": 874, "cells": [{"upos": 0.7059496567505721, "uas": 0.6784897025171625, "las": 0.4473684210526316, "clas": 0.4594594594594595, "corelas": 0.5514018691588785, "deprel": 0.5480549199084668, "links": {"upos": "align/upos/bgs.html", "deprel": "align/deprel/bgs.html"}}]}, {"name": "ce", "treebank": "Chechen-MottDT", "group": "19", "sents": "465/465", "tokens": 3008, "cells": [{"upos": 0.6575797872340425, "uas": 0.45345744680851063, "las": 0.34574468085106386, "clas": 0.3223374175306315, "corelas": 0.38019966722129783, "deprel": 0.5322473404255319, "links": {"upos": "align/upos/ce.html", "deprel": "align/deprel/ce.html"}}]}, {"name": "ceb", "treebank": "Cebuano-GJA", "group": "", "sents": "208/208", "tokens": 1519, "cells": [{"upos": 0.6576695194206715, "uas": 0.6385780118499013, "las": 0.44437129690585914, "clas": 0.488268156424581, "corelas": 0.616600790513834, "deprel": 0.5424621461487821, "links": {"upos": "align/upos/ceb.html", "deprel": "align/deprel/ceb.html"}}]}, {"name": "ctn", "treebank": "Chintang-CTNTB", "group": "", "sents": "456/456", "tokens": 3001, "cells": [{"upos": 0.6077974008663779, "uas": 0.46117960679773407, "las": 0.33422192602465844, "clas": 0.29952153110047847, "corelas": 0.4538232373386296, "deprel": 0.5038320559813395, "links": {"upos": "align/upos/ctn.html", "deprel": "align/deprel/ctn.html"}}]}, {"name": "dar", "treebank": "Dargwa-Mehweb", "group": "19", "sents": "638/638", "tokens": 3007, "cells": [{"upos": 0.7519122048553375, "uas": 0.6225473894246758, "las": 0.5374127036913867, "clas": 0.5306843267108168, "corelas": 0.6171091445427729, "deprel": 0.6824077153308946, "links": {"upos": "align/upos/dar.html", "deprel": "align/deprel/dar.html"}}]}, {"name": "drs", "treebank": "Gedeo-GDT", "group": "19", "sents": "47/47", "tokens": 269, "cells": [{"upos": 0.5650557620817844, "uas": 0.3754646840148699, "las": 0.20446096654275092, "clas": 0.1875, "corelas": 0.2578125, "deprel": 0.27137546468401486, "links": {"upos": "align/upos/drs.html", "deprel": "align/deprel/drs.html"}}]}, {"name": "ess", "treebank": "Yupik-SLI", "group": "", "sents": "309/309", "tokens": 1481, "cells": [{"upos": 0.6799459824442944, "uas": 0.7231600270087779, "las": 0.5422012153950033, "clas": 0.5099394987035436, "corelas": 0.7189952904238619, "deprel": 0.6428089128966914, "links": {"upos": "align/upos/ess.html", "deprel": "align/deprel/ess.html"}}]}, {"name": "eve", "treebank": "Even-GDUD", "group": "19", "sents": "38/38", "tokens": 277, "cells": [{"upos": 0.6064981949458483, "uas": 0.2743682310469314, "las": 0.1588447653429603, "clas": 0.164, "corelas": 0.19, "deprel": 0.38267148014440433, "links": {"upos": "align/upos/eve.html", "deprel": "align/deprel/eve.html"}}]}, {"name": "evn", "treebank": "Evenki-GDUD", "group": "19", "sents": "39/39", "tokens": 249, "cells": [{"upos": 0.7630522088353414, "uas": 0.41767068273092367, "las": 0.3534136546184739, "clas": 0.3425414364640884, "corelas": 0.4567901234567901, "deprel": 0.5983935742971888, "links": {"upos": "align/upos/evn.html", "deprel": "align/deprel/evn.html"}}]}, {"name": "gor", "treebank": "Gorontalo-BungoLoLombi", "group": "", "sents": "37/37", "tokens": 195, "cells": [{"upos": 0.48205128205128206, "uas": 0.358974358974359, "las": 0.2358974358974359, "clas": 0.27611940298507465, "corelas": 0.27358490566037735, "deprel": 0.3333333333333333, "links": {"upos": "align/upos/gor.html", "deprel": "align/deprel/gor.html"}}]}, {"name": "gu", "treebank": "Gujarati-ShabdaSetu", "group": "19", "sents": "38/38", "tokens": 389, "cells": [{"upos": 0.7043701799485861, "uas": 0.5218508997429306, "las": 0.42159383033419023, "clas": 0.4434782608695652, "corelas": 0.5409836065573771, "deprel": 0.6401028277634961, "links": {"upos": "align/upos/gu.html", "deprel": "align/deprel/gu.html"}}]}, {"name": "gun", "treebank": "Mbya_Guarani-Thomas_dev", "group": "", "sents": "98/98", "tokens": 1318, "cells": [{"upos": 0.5523520485584219, "uas": 0.3588770864946889, "las": 0.2329286798179059, "clas": 0.22905759162303665, "corelas": 0.46296296296296297, "deprel": 0.4279210925644917, "links": {"upos": "align/upos/gun.html", "deprel": "align/deprel/gun.html"}}]}, {"name": "gwi", "treebank": "Gwichin-TueCL", "group": "", "sents": "307/307", "tokens": 990, "cells": [{"upos": 0.6696969696969697, "uas": 0.6111111111111112, "las": 0.5616161616161616, "clas": 0.5, "corelas": 0.594170403587444, "deprel": 0.7131313131313132, "links": {"upos": "align/upos/gwi.html", "deprel": "align/deprel/gwi.html"}}]}, {"name": "ha-e", "treebank": "Hausa-EasternAutogramm", "group": "ha", "sents": "107/107", "tokens": 3037, "cells": [{"upos": 0.5209087915706289, "uas": 0.3575897267039842, "las": 0.2209417188014488, "clas": 0.19907674552798615, "corelas": 0.2849364791288566, "deprel": 0.37668752057951926, "links": {"upos": "align/upos/ha-e.html", "deprel": "align/deprel/ha-e.html"}}]}, {"name": "ha-n", "treebank": "Hausa-NorthernAutogramm", "group": "ha", "sents": "262/262", "tokens": 3015, "cells": [{"upos": 0.5562189054726369, "uas": 0.4633499170812604, "las": 0.2746268656716418, "clas": 0.28727506426735216, "corelas": 0.4455882352941177, "deprel": 0.4437810945273632, "links": {"upos": "align/upos/ha-n.html", "deprel": "align/deprel/ha-n.html"}}]}, {"name": "ha-s", "treebank": "Hausa-SouthernAutogramm", "group": "ha", "sents": "419/419", "tokens": 3009, "cells": [{"upos": 0.5839149219009637, "uas": 0.5174476570289133, "las": 0.3396477234961781, "clas": 0.33652694610778444, "corelas": 0.5251322751322751, "deprel": 0.47690262545696244, "links": {"upos": "align/upos/ha-s.html", "deprel": "align/deprel/ha-s.html"}}]}, {"name": "ha-w", "treebank": "Hausa-WesternAutogramm", "group": "ha", "sents": "172/172", "tokens": 3004, "cells": [{"upos": 0.5902130492676432, "uas": 0.44873501997336884, "las": 0.26897470039946736, "clas": 0.2768817204301075, "corelas": 0.4317789291882556, "deprel": 0.4567243675099867, "links": {"upos": "align/upos/ha-w.html", "deprel": "align/deprel/ha-w.html"}}]}, {"name": "hac", "treebank": "Gorani-Hawrami", "group": "19", "sents": "61/61", "tokens": 520, "cells": [{"upos": 0.6211538461538462, "uas": 0.27307692307692305, "las": 0.17884615384615385, "clas": 0.15359477124183007, "corelas": 0.30434782608695654, "deprel": 0.38269230769230766, "links": {"upos": "align/upos/hac.html", "deprel": "align/deprel/hac.html"}}]}, {"name": "lzh", "treebank": "Classical_Chinese-TueCL", "group": "", "sents": "92/92", "tokens": 600, "cells": [{"upos": 0.4116666666666667, "uas": 0.395, "las": 0.20166666666666666, "clas": 0.21386138613861386, "corelas": 0.2839506172839506, "deprel": 0.2783333333333333, "links": {"upos": "align/upos/lzh.html", "deprel": "align/deprel/lzh.html"}}]}, {"name": "mnc", "treebank": "Manchu-GDUD", "group": "19", "sents": "19/19", "tokens": 117, "cells": [{"upos": 0.5811965811965812, "uas": 0.3333333333333333, "las": 0.19658119658119658, "clas": 0.2169811320754717, "corelas": 0.29545454545454547, "deprel": 0.3333333333333333, "links": {"upos": "align/upos/mnc.html", "deprel": "align/deprel/mnc.html"}}]}, {"name": "neg", "treebank": "Negidal-GDUD", "group": "19", "sents": "13/13", "tokens": 62, "cells": [{"upos": 0.6935483870967742, "uas": 0.43548387096774194, "las": 0.3709677419354839, "clas": 0.36, "corelas": 0.4230769230769231, "deprel": 0.5161290322580645, "links": {"upos": "align/upos/neg.html", "deprel": "align/deprel/neg.html"}}]}, {"name": "nhi", "treebank": "Western_Sierra_Puebla_Nahuatl-MesoTree", "group": "", "sents": "141/141", "tokens": 1035, "cells": [{"upos": 0.7207729468599033, "uas": 0.6270531400966184, "las": 0.518840579710145, "clas": 0.5310344827586206, "corelas": 0.6763848396501457, "deprel": 0.6434782608695652, "links": {"upos": "align/upos/nhi.html", "deprel": "align/deprel/nhi.html"}}]}, {"name": "oac", "treebank": "Oroch-GDUD", "group": "19", "sents": "21/21", "tokens": 68, "cells": [{"upos": 0.8970588235294118, "uas": 0.7647058823529411, "las": 0.7205882352941176, "clas": 0.6851851851851852, "corelas": 0.7317073170731707, "deprel": 0.7794117647058824, "links": {"upos": "align/upos/oac.html", "deprel": "align/deprel/oac.html"}}]}, {"name": "pa", "treebank": "Punjabi-DYZ", "group": "19", "sents": "25/25", "tokens": 435, "cells": [{"upos": 0.432183908045977, "uas": 0.2482758620689655, "las": 0.17701149425287357, "clas": 0.18503937007874016, "corelas": 0.19387755102040816, "deprel": 0.35172413793103446, "links": {"upos": "align/upos/pa.html", "deprel": "align/deprel/pa.html"}}]}, {"name": "pad", "treebank": "Paumari-TueCL_dev", "group": "", "sents": "101/101", "tokens": 504, "cells": [{"upos": 0.7777777777777778, "uas": 0.6408730158730159, "las": 0.503968253968254, "clas": 0.4897260273972603, "corelas": 0.5959595959595959, "deprel": 0.621031746031746, "links": {"upos": "align/upos/pad.html", "deprel": "align/deprel/pad.html"}}]}, {"name": "pay", "treebank": "Pesh-ChibErgIS", "group": "", "sents": "368/368", "tokens": 3012, "cells": [{"upos": 0.47742363877822047, "uas": 0.34428950863213814, "las": 0.19090305444887118, "clas": 0.1821138211382114, "corelas": 0.34814814814814815, "deprel": 0.3466135458167331, "links": {"upos": "align/upos/pay.html", "deprel": "align/deprel/pay.html"}}]}, {"name": "pcm", "treebank": "Naija-NSC", "group": "", "sents": "195/195", "tokens": 3004, "cells": [{"upos": 0.7969374167776299, "uas": 0.4930093209054594, "las": 0.3898135818908123, "clas": 0.42055442866801895, "corelas": 0.5908440629470673, "deprel": 0.6627829560585885, "links": {"upos": "align/upos/pcm.html", "deprel": "align/deprel/pcm.html"}}]}, {"name": "ps", "treebank": "Pashto-Sikaram", "group": "", "sents": "102/102", "tokens": 3016, "cells": [{"upos": 0.636604774535809, "uas": 0.4207559681697613, "las": 0.3348806366047745, "clas": 0.3157543391188251, "corelas": 0.3593073593073593, "deprel": 0.5620026525198939, "links": {"upos": "align/upos/ps.html", "deprel": "align/deprel/ps.html"}}]}, {"name": "ruc", "treebank": "Ruuli-RDT", "group": "", "sents": "482/482", "tokens": 3004, "cells": [{"upos": 0.6854194407456724, "uas": 0.6058588548601864, "las": 0.4647137150466045, "clas": 0.4434782608695652, "corelas": 0.5812310797174571, "deprel": 0.6048601864181092, "links": {"upos": "align/upos/ruc.html", "deprel": "align/deprel/ruc.html"}}]}, {"name": "sa", "treebank": "Sanskrit-UFAL", "group": "", "sents": "219/219", "tokens": 1733, "cells": [{"upos": 0.5908828620888632, "uas": 0.4212348528563185, "las": 0.26024235429890363, "clas": 0.2391782831988261, "corelas": 0.32241379310344825, "deprel": 0.413733410271206, "links": {"upos": "align/upos/sa.html", "deprel": "align/deprel/sa.html"}}]}, {"name": "sab", "treebank": "Bokota-ChibErgIS", "group": "", "sents": "406/406", "tokens": 2713, "cells": [{"upos": 0.7626244010320679, "uas": 0.6660523405823812, "las": 0.5510504976041283, "clas": 0.5877403846153846, "corelas": 0.7312138728323699, "deprel": 0.6697382970880944, "links": {"upos": "align/upos/sab.html", "deprel": "align/deprel/sab.html"}}]}, {"name": "say", "treebank": "Zaar-Autogramm", "group": "", "sents": "337/337", "tokens": 3026, "cells": [{"upos": 0.5300727032385988, "uas": 0.5003304692663583, "las": 0.3099801718440185, "clas": 0.30386121992165643, "corelas": 0.49800796812749004, "deprel": 0.4500991407799075, "links": {"upos": "align/upos/say.html", "deprel": "align/deprel/say.html"}}]}, {"name": "th", "treebank": "Thai-TDT", "group": "19", "sents": "71/71", "tokens": 1603, "cells": [{"upos": 0.4566437928883344, "uas": 0.2825951341235184, "las": 0.16094822208359327, "clas": 0.14206349206349206, "corelas": 0.2813299232736573, "deprel": 0.28134747348721145, "links": {"upos": "align/upos/th.html", "deprel": "align/deprel/th.html"}}]}, {"name": "tl", "treebank": "Tagalog-TRG", "group": "", "sents": "128/128", "tokens": 734, "cells": [{"upos": 0.7016348773841962, "uas": 0.8228882833787466, "las": 0.5299727520435967, "clas": 0.6354679802955665, "corelas": 0.70625, "deprel": 0.5708446866485014, "links": {"upos": "align/upos/tl.html", "deprel": "align/deprel/tl.html"}}]}, {"name": "txg", "treebank": "Tangut-MiCA", "group": "19", "sents": "113/113", "tokens": 3026, "cells": [{"upos": 0.47884996695307336, "uas": 0.19596827495042962, "las": 0.11698612029081296, "clas": 0.12018027040560841, "corelas": 0.17813765182186234, "deprel": 0.3307997356245869, "links": {"upos": "align/upos/txg.html", "deprel": "align/deprel/txg.html"}}]}, {"name": "ude", "treebank": "Udihe-GDUD", "group": "19", "sents": "94/94", "tokens": 506, "cells": [{"upos": 0.6996047430830039, "uas": 0.541501976284585, "las": 0.4090909090909091, "clas": 0.3798449612403101, "corelas": 0.5260416666666666, "deprel": 0.5592885375494071, "links": {"upos": "align/upos/ude.html", "deprel": "align/deprel/ude.html"}}]}, {"name": "ulc", "treebank": "Ulch-GDUD", "group": "19", "sents": "38/38", "tokens": 43, "cells": [{"upos": 0.6976744186046512, "uas": 0.9534883720930233, "las": 0.9069767441860465, "clas": 0.9069767441860465, "corelas": 0.9743589743589743, "deprel": 0.9069767441860465, "links": {"upos": "align/upos/ulc.html", "deprel": "align/deprel/ulc.html"}}]}, {"name": "wbp", "treebank": "Warlpiri-UFAL", "group": "", "sents": "54/54", "tokens": 309, "cells": [{"upos": 0.9255663430420712, "uas": 0.889967637540453, "las": 0.8025889967637541, "clas": 0.8029556650246306, "corelas": 0.8284023668639053, "deprel": 0.8543689320388349, "links": {"upos": "align/upos/wbp.html", "deprel": "align/deprel/wbp.html"}}]}, {"name": "xcl", "treebank": "Classical_Armenian-CAVaL", "group": "", "sents": "157/157", "tokens": 3008, "cells": [{"upos": 0.6944813829787234, "uas": 0.4953457446808511, "las": 0.3816489361702128, "clas": 0.40843023255813954, "corelas": 0.444947209653092, "deprel": 0.5920877659574468, "links": {"upos": "align/upos/xcl.html", "deprel": "align/deprel/xcl.html"}}]}, {"name": "yo", "treebank": "Yoruba-YTB", "group": "", "sents": "110/110", "tokens": 3026, "cells": [{"upos": 0.64738929279577, "uas": 0.3747521480502313, "las": 0.27825512227362853, "clas": 0.2583732057416268, "corelas": 0.3399734395750332, "deprel": 0.5033046926635822, "links": {"upos": "align/upos/yo.html", "deprel": "align/deprel/yo.html"}}]}, {"name": "yrk", "treebank": "Nenets-Tundra", "group": "", "sents": "170/170", "tokens": 1272, "cells": [{"upos": 0.5518867924528302, "uas": 0.44575471698113206, "las": 0.3113207547169811, "clas": 0.2824742268041237, "corelas": 0.5303514376996805, "deprel": 0.42059748427672955, "links": {"upos": "align/upos/yrk.html", "deprel": "align/deprel/yrk.html"}}]}], "total_tokens": 71348, "avgs": {"macro": [{"upos": 0.6335910046507617, "uas": 0.490242973517983, "las": 0.3610997645471366, "clas": 0.3596837055074578, "corelas": 0.464291819595803, "deprel": 0.5112751533120368}], "micro": [{"upos": 0.613878454897124, "uas": 0.4598727364467119, "las": 0.3263721477826989, "clas": 0.3226228454706112, "corelas": 0.4751479289940828, "deprel": 0.49737904356113694}]}, "coverage": [44]};
+(function () {
+  const conds = DATA.conditions;
+  const table = document.querySelector('table');
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let metric = hash.get('metric') || 'las';
+  if (!DATA.metrics.includes(metric)) metric = 'las';
+  // Shown conditions (model selector), kept in the URL hash as show=a,b.
+  const shownList = hash.has('show') ? hash.get('show').split(',').filter(c => conds.includes(c))
+    : (DATA.default_shown.length ? DATA.default_shown : conds);
+  const hidden = new Set(conds.filter(c => !shownList.includes(c)));
+  // Info (non-score) columns after the always-shown name column; foot(k) fills the
+  // macro/micro footer. Hidden ones are kept in the URL hash as hide=a,b.
+  const INFO = [
+    {key: 'treebank', label: 'treebank', cell: r => `<td>${r.treebank}</td>`,
+     foot: () => `${DATA.rows.length} treebanks`},
+    {key: 'group', label: 'group', tip: 'Manifest group (MaChAmp fold)', cell: r => `<td>${r.group}</td>`},
+    {key: 'sents', label: 'sents', tip: 'Parsed sentences / total (from gold data)', num: true,
+     cell: r => `<td class="num">${r.sents}</td>`},
+    {key: 'tokens', label: 'tokens', tip: 'Parsed tokens', num: true,
+     cell: r => `<td class="num">${r.tokens ?? '?'}</td>`, foot: k => k === 'micro' ? DATA.total_tokens : ''},
+  ];
+  const hiddenCols = new Set((hash.get('hide') || '').split(',').filter(c => INFO.some(o => o.key === c)));
+  // Sort by key ('name', an INFO key or a condition), so it
+  // survives columns being hidden.
+  let sortKey = null, sortDir = 1;
+
+  function saveHash() {
+    const h = new URLSearchParams({metric});
+    h.set('show', conds.filter(c => !hidden.has(c)).join(','));
+    if (hiddenCols.size) h.set('hide', INFO.filter(o => hiddenCols.has(o.key)).map(o => o.key).join(','));
+    history.replaceState(null, '', '#' + h.toString().replace(/%2C/g, ','));
+  }
+
+  const fmt = (v) => v == null ? '-' : (v * 100).toFixed(1) + '%';
+  // partial[i]: column i's value is a partial average (shown with an asterisk,
+  // never highlighted as best, since it covers fewer treebanks).
+  function cells(vals, links, partial, coverage) {
+    const best = Math.max(...vals.filter((v, i) => v != null && !(partial && partial[i])));
+    return vals.map((v, i) => {
+      let txt = fmt(v);
+      if (links && links[i]) txt = `<a href="${links[i]}">${txt}</a>`;
+      let cls = 'num' + (v === best ? ' best' : '') + (v == null ? ' missing' : '');
+      let title = '';
+      if (partial && partial[i] && v != null) {
+        txt += '*';
+        cls += ' partial';
+        title = ` title="partial average: ${coverage[i]} of ${DATA.rows.length} treebanks"`;
+      }
+      return `<td class="${cls}"${title}>${txt}</td>`;
+    }).join('');
+  }
+  const partial = DATA.coverage.map(n => n < DATA.rows.length);
+
+  function renderControls() {
+    const ctl = document.getElementById('ctl');
+    ctl.innerHTML = '<span class="lbl">Metric:</span>' + DATA.metrics.map(m =>
+      `<button data-m="${m}" class="${m === metric ? 'on' : ''}">${DATA.labels[m]}</button>`).join('');
+    ctl.innerHTML += '<span class="sep"></span><span class="lbl">Columns:</span>' + INFO.map(o =>
+      `<button data-c="${o.key}" class="${hiddenCols.has(o.key) ? '' : 'on'}">${o.label}</button>`).join('');
+    ctl.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.m) metric = b.dataset.m;
+      else if (hiddenCols.has(b.dataset.c)) hiddenCols.delete(b.dataset.c);
+      else hiddenCols.add(b.dataset.c);
+      saveHash(); render();
+    });
+
+    // Model selector: per tool a grid of conditions (columns) x models (rows). Each
+    // cell toggles one run and shows its macro average for the current metric; a
+    // row/column/corner header toggles every run in it.
+    const models = document.getElementById('models');
+    const groups = [];   // condition indices toggled by each header, by data-h
+    const hdr = (ids, label, tip, cls) => {
+      groups.push(ids);
+      return `<th class="${cls}" data-h="${groups.length - 1}" title="${tip}">${label}</th>`;
+    };
+    const avg = (i) => DATA.avgs.macro[i][metric];
+    const html = DATA.grids.map(g => {
+      const ids = g.cells.flat().filter(i => i != null);
+      let h = '<table class="grid"><tr>' +
+        hdr(ids, g.label, `toggle all ${g.label}`, 'corner') +
+        g.cols.map(([c, tip], ci) => hdr(g.cells.map(r => r[ci]).filter(i => i != null), c, tip, 'ch')).join('') +
+        '</tr>';
+      g.rows.forEach(([m, tip], ri) => {
+        h += '<tr>' + hdr(g.cells[ri].filter(i => i != null), m, tip, 'rh') +
+          g.cells[ri].map((i, ci) => {
+            if (i == null) return '<td class="empty"></td>';
+            const v = avg(i);
+            const cls = 'cell' + (hidden.has(conds[i]) ? '' : ' on');
+            return `<td class="${cls}" data-i="${i}">` +
+              `${fmt(v)}${partial[i] && v != null ? '*' : ''}<small>${DATA.coverage[i]} tb</small></td>`;
+          }).join('') + '</tr>';
+      });
+      return h + '</table>';
+    });
+    // The tallest grid (the LLM one) stands alone; the others are stacked in one
+    // column beside it to save width.
+    const tall = DATA.grids.reduce((b, g, i) => g.rows.length > DATA.grids[b].rows.length ? i : b, 0);
+    const rest = html.filter((_, i) => i !== tall);
+    const stack = rest.length ? `<div class="stack">${rest.join('')}</div>` : '';
+    models.innerHTML = '<span class="lbl mlbl">Models:<span class="allnone"><button data-all="1">all</button>' +
+      '<button data-all="0">none</button></span>' +
+      `<span class="hint">Cells:<br>macro ${DATA.labels[metric]}<br>(* = partial)</span></span>` +
+      (tall === 0 ? html[tall] + stack : stack + html[tall]);
+    const toggle = (ids) => {
+      const cs = ids.map(i => conds[i]);
+      if (cs.every(c => !hidden.has(c))) cs.forEach(c => hidden.add(c));
+      else cs.forEach(c => hidden.delete(c));
+      saveHash(); render();
+    };
+    models.querySelectorAll('td.cell').forEach(td => td.onclick = () => toggle([+td.dataset.i]));
+    models.querySelectorAll('th[data-h]').forEach(th => th.onclick = () => toggle(groups[th.dataset.h]));
+    models.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.all === '1') hidden.clear();
+      else conds.forEach(c => hidden.add(c));
+      saveHash(); render();
+    });
+  }
+
+  function render() {
+    renderControls();
+    const vis = conds.map((c, i) => i).filter(i => !hidden.has(conds[i]));
+    const pick = (arr) => vis.map(i => arr[i]);
+    const visPartial = pick(partial);
+    const visCoverage = pick(DATA.coverage);
+    const info = INFO.filter(o => !hiddenCols.has(o.key));
+    const keys = ['name', ...info.map(o => o.key), ...pick(conds)];
+
+    table.tHead.innerHTML = '<tr><th>name</th>' +
+      info.map(o => `<th${o.tip ? ` title="${o.tip}"` : ''}>${o.label}</th>`).join('') +
+      vis.map(i => `<th title="${conds[i]}">${DATA.heads[i][0]}` +
+        (DATA.heads[i][1] ? `<br><span class="model">${DATA.heads[i][1]}</span>` : '') + '</th>').join('') + '</tr>';
+    table.tBodies[0].innerHTML = DATA.rows.map(r =>
+      `<tr><td>${r.name}</td>` + info.map(o => o.cell(r)).join('') +
+      cells(pick(r.cells).map(c => c ? c[metric] : null), pick(r.cells).map(c => c ? c.links[metric] : null)) + '</tr>').join('');
+    table.tFoot.innerHTML = ['macro', 'micro'].map(k =>
+      `<tr><td>${k} avg</td>` +
+      info.map(o => `<td${o.num ? ' class="num"' : ''}>${o.foot ? o.foot(k) : ''}</td>`).join('') +
+      cells(pick(DATA.avgs[k]).map(a => a[metric]), null, visPartial, visCoverage) + '</tr>').join('');
+
+    const headers = Array.from(table.tHead.rows[0].cells);
+    headers.forEach((th, idx) => th.onclick = () => {
+      sortDir = (sortKey === keys[idx]) ? -sortDir : 1; sortKey = keys[idx]; sort(keys);
+    });
+    if (keys.includes(sortKey)) sort(keys);
+  }
+
+  function sort(keys) {
+    const col = keys.indexOf(sortKey);
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    rows.sort((a, b) => {
+      const at = a.cells[col].textContent.trim(), bt = b.cells[col].textContent.trim();
+      const an = parseFloat(at), bn = parseFloat(bt);
+      return (!isNaN(an) && !isNaN(bn) ? an - bn : at.localeCompare(bt)) * sortDir;
+    });
+    rows.forEach(r => tbody.appendChild(r));
+    const headers = Array.from(table.tHead.rows[0].cells);
+    headers.forEach(h => h.removeAttribute('data-sort'));
+    headers[col].setAttribute('data-sort', sortDir > 0 ? 'asc' : 'desc');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
