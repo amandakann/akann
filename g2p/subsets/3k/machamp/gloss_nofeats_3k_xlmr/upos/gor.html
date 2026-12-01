@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UPOS &mdash; Gorontalo-BungoLoLombi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tangut&display=swap">
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+#hdr { padding: 8px 16px; background: #2c3e50; color: #fff; flex-shrink: 0; position: relative; }
+#hdr h1 { margin: 0; font-size: 1.1em; }
+#hdr a.back { position: absolute; top: 8px; right: 16px; color: #cfe3f2; font-size: 0.85em; text-decoration: none; }
+#hdr a.back:hover { text-decoration: underline; }
+#stats { margin: 2px 0 0; font-size: 0.8em; opacity: 0.8; }
+#matrix-section { padding: 12px 16px; overflow-x: auto; }
+#sentences-section { padding: 12px 16px; border-top: 2px solid #bbb; }
+#sel-hdr { font-weight: bold; margin-bottom: 10px; color: #2c3e50; min-height: 1.4em; }
+#placeholder { color: #aaa; font-style: italic; padding: 40px; text-align: center; }
+table { border-collapse: collapse; font-size: 0.75em; }
+th { background: #ecf0f1; position: sticky; top: 0; z-index: 1; padding: 4px 6px; border: 1px solid #bbb; }
+th.rh { text-align: left; position: sticky; left: 0; z-index: 2; }
+th.col-label { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; vertical-align: bottom; height: 120px; padding: 4px 2px; text-align: left; }
+td { padding: 3px 8px; border: 1px solid #ddd; text-align: right; min-width: 36px; font-variant-numeric: tabular-nums; }
+td.diag { background: #f0f0f0; color: #999; }
+td.click { cursor: pointer; }
+td.click:hover { filter: brightness(0.88); }
+td.sel { outline: 2px solid #2980b9; outline-offset: -2px; }
+.pair { margin-bottom: 20px; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; }
+.pair-id { background: #f8f8f8; padding: 3px 10px; font-size: 0.82em; color: #555; border-bottom: 1px solid #ddd; font-family: monospace; }
+.pair-id a { color: #2980b9; text-decoration: underline; font-size: 1.1em; }
+.pair-id a:hover { color: #1a5276; }
+.sent-comments { font-family: monospace, "Noto Serif Tangut"; font-size: 0.73em; color: #555; padding: 3px 8px; border-bottom: 1px solid #eee; }
+.sent-tbl { width: 100%; border-collapse: collapse; font-size: 0.72em; font-family: monospace, "Noto Serif Tangut"; }
+.sent-tbl th, .sent-tbl td { padding: 2px 6px; border: 1px solid #ddd; text-align: left; white-space: nowrap; }
+.sent-tbl th { background: #ecf0f1; font-family: system-ui, sans-serif; }
+.sent-tbl th.pred-col, .sent-tbl td.pred-col { background: #eaf4fb; }
+.sent-tbl th:nth-child(4), .sent-tbl td:nth-child(4),
+.sent-tbl th:nth-child(10), .sent-tbl td:nth-child(10),
+.sent-tbl th:nth-child(13), .sent-tbl td:nth-child(13) { border-left: 2px solid #aaa; }
+.sent-tbl th:nth-child(6), .sent-tbl td:nth-child(6),
+.sent-tbl th:nth-child(8), .sent-tbl td:nth-child(8) { border-left: 1.5px solid #aaa; }
+tr.hl-line td { background: #fffbcc !important; }
+tr.hl-line td.pred-col { background: #fff5a0 !important; }
+.sent-tbl td.mismatch { background: #fde8e8; }
+</style>
+</head>
+<body>
+<div id="hdr">
+  <a class="back" href="../index.html">&larr; Index</a>
+  <h1>Gorontalo-BungoLoLombi</h1>
+  <div id="stats">37 sents &middot; 195 tokens &middot; UPOS 59.5% &middot; UAS 63.1% &middot; LAS 39.5% &middot; CLAS 50.7% &middot; CORELAS 50.9% &middot; DEPREL 43.1%</div>
+</div>
+<div id="matrix-section"><table id="tbl"></table></div>
+<div id="sentences-section">
+  <div id="sel-hdr"></div>
+  <div id="list"><div id="placeholder">Click a confusion cell to see examples</div></div>
+</div>
+<script>
+const M = {"ADJ":{"ADJ":5,"VERB":2},"ADP":{"ADJ":1,"ADP":2,"ADV":6,"AUX":9,"DET":7,"NOUN":6,"PART":3,"PRON":5,"PROPN":2,"PUNCT":1,"VERB":2},"ADV":{"ADV":9},"AUX":{},"CCONJ":{"CCONJ":1,"NOUN":1},"DET":{"DET":4,"PRON":8},"NOUN":{"ADJ":3,"NOUN":51,"PROPN":2},"NUM":{"NUM":1},"PART":{"VERB":1},"PRON":{"PRON":8},"PROPN":{"NOUN":14,"PROPN":11},"PUNCT":{},"VERB":{"ADJ":1,"ADP":1,"NOUN":3,"PART":1,"VERB":24}};
+const S = {"ADP→AUX":[["20",["6"]],["21",["2"]],["24",["3","5"]],["25",["3"]],["3",["4"]]],"ADP→DET":[["11",["3"]],["16",["6"]],["18",["3"]],["19",["4"]],["27",["4"]]],"ADP→VERB":[["5",["3"]],["6",["1"]]],"ADP→ADV":[["16",["1","7"]],["19",["7"]],["6",["4"]],["7",["3"]],["9",["1"]]],"ADP→PRON":[["32",["1"]],["33",["1"]],["36",["1"]],["39",["3"]],["8",["1"]]],"ADP→ADJ":[["8",["4"]]],"ADP→NOUN":[["12",["1"]],["20",["1"]],["22",["5"]],["27",["1"]],["34",["3"]]],"ADP→PART":[["13",["3"]],["14",["3"]],["21",["5"]]],"ADP→PROPN":[["15",["1"]],["23",["1"]]],"ADP→PUNCT":[["22",["7"]]],"DET→PRON":[["10",["6"]],["11",["5"]],["17",["2"]],["18",["5"]],["20",["3"]]],"PROPN→NOUN":[["12",["2"]],["13",["4"]],["14",["4"]],["15",["2"]],["16",["2","8"]]],"CCONJ→NOUN":[["7",["5"]]],"NOUN→PROPN":[["21",["3"]],["7",["6"]]],"NOUN→ADJ":[["20",["2"]],["21",["7"]],["22",["10"]]],"VERB→ADJ":[["8",["3"]]],"VERB→NOUN":[["16",["3"]],["22",["2"]],["9",["3"]]],"VERB→PART":[["21",["4"]]],"VERB→ADP":[["39",["2"]]],"ADJ→VERB":[["15",["3"]],["28",["4"]]],"PART→VERB":[["22",["3"]]]};
+const SENTS = {"20":{"comments":["# sent_id = 20","# text = Ta kikino boyito lopiyaato bungo lo oyile olango","# text_en = ‘The child climbed the mango tree yesterday.’","# degree_of_spontaneity = elicited"],"rows":[["1","Ta","ta","ADP","NOUN","2","4","clf","nsubj","human.marker","_"],["2","kikino","kikino","NOUN","ADJ","4","1","nsubj:agent","amod","small","_"],["3","boyito","boyito","DET","PRON","2","4","det","nsubj","dem","PronType=Dem"],["4","lopiyaato","piyaato","VERB","VERB","0","0","root","root","AV.rea-climb","Mood=Ind|Voice=Act"],["5","bungo","bungo","NOUN","NOUN","4","4","obj:patient","obj","tree","_"],["6","lo","lo","ADP","AUX","7","7","case","case","npiv","Case=Gen"],["7","oyile","oyile","NOUN","NOUN","5","5","nmod","nmod","mango","_"],["8","olango","olango","ADV","ADV","4","4","advmod","advmod","yesterday","_"]]},"21":{"comments":["# sent_id = 21","# text = Bungo lo oyile piliyaato lo ta kikino boyito","# text_en = ‘The child climbed the tree.’ (tree is subject)","# degree_of_spontaneity = elicited"],"rows":[["1","Bungo","bungo","NOUN","NOUN","4","6","nsubj:patient","nmod:poss","tree","_"],["2","lo","lo","ADP","AUX","3","1","case","discourse","npiv","Case=Gen"],["3","oyile","oyile","NOUN","PROPN","1","1","nmod","nmod","mango","_"],["4","piliyaato","piyaato","VERB","PART","0","3","root","discourse","<PV.real>","Mood=Ind|Voice=Pat"],["5","lo","lo","ADP","PART","7","6","case","advmod","notpivot","Case=Npiv"],["6","ta","ta","NOUN","NOUN","7","0","clf","root","human.marker","_"],["7","kikino","kikino","NOUN","ADJ","4","6","obj:agent","amod","small","_"],["8","boyito","boyito","DET","PRON","7","7","det","aux","dem","PronType=Dem"]]},"24":{"comments":["# sent_id = 24","# text = Oile healipo li Dewi lo pito","# text_en = ‘Dewi is peeling mangoes with a knife (now).’ (Undergoer voice 1)","# degree_of_spontaneity = elicited"],"rows":[["1","Oile","oile","NOUN","NOUN","2","2","nsubj:patient","obj","mango","_"],["2","healipo","alipo","VERB","VERB","0","0","root","root","UV1.prog-peel","Aspect=Prog"],["3","li","li","ADP","AUX","4","2","case","aux","npiv","Case=Npiv|Gender=Fem"],["4","Dewi","Dewi","PROPN","NOUN","2","2","obj:agent","obj","dewi","_"],["5","lo","lo","ADP","AUX","6","4","case","aux","npiv","Case=Npiv"],["6","pito","pito","NOUN","NOUN","2","2","obl","conj","knife","_"]]},"25":{"comments":["# sent_id = 25","# text = Pito hepongalipo li Dewi oile","# text_en = ‘Dewi is peeling mangos with a knife (now).’ (Undergoer voice 2)","# degree_of_spontaneity = elicited"],"rows":[["1","Pito","pito","NOUN","NOUN","2","2","nsubj:instrument","obj","knife","_"],["2","hepongalipo","alipo","VERB","VERB","0","0","root","root","UV2.prog-peel","Aspect=Prog|Voice=Ivoc"],["3","li","li","ADP","AUX","4","2","case","aux","npiv.f","Case=Npiv|Gender=Fem"],["4","Dewi","Dewi","PROPN","PROPN","2","2","obj:agent","obj","Dewi","_"],["5","oile","oile","NOUN","NOUN","2","2","iobj:patient","obj","mango","_"]]},"3":{"comments":["# sent_id = 3","# text = Tayango bohu hepohutu lo tamohalawa","# text_en = ‘The fisherman is making a new net.’ (net is subject…patient voice, realis)","# degree_of_spontaneity = elicited"],"rows":[["1","Tayango","tayango","NOUN","NOUN","3","3","nsubj:patient","obj","net","_"],["2","bohu","bohu","ADJ","ADJ","1","1","amod","amod","new","_"],["3","hepohutu","hutu","VERB","VERB","0","0","root","root","undergoer1.voice.prog-make","Aspect=Prog|Voice=Pat"],["4","lo","lo","ADP","AUX","5","3","case","aux","not.piv","Case=Npiv"],["5","tamohalawa","tamohalawa","NOUN","NOUN","3","3","obj:agent","nsubj","fisherman","_"]]},"11":{"comments":["# sent_id = 11","# text = Salak yilohiu ode mongololai boyito olango","# text_en = ‘I gave those boys snake fruit yesterday.’ (snake fruit is subject)","# degree_of_spontaneity = elicited"],"rows":[["1","Salak","salak","NOUN","NOUN","2","2","nsubj:patient","obj","snake.fruit","_"],["2","yilohiu","ohi","VERB","VERB","0","0","root","root","<patient.voice.real>give-1.sg","Mood=Ind|Voice=Pat"],["3","ode","ode","ADP","DET","4","4","case","mark","obl","_"],["4","mongololai","lolai","NOUN","NOUN","2","2","obl","advmod","plural=boy","Number=Plur"],["5","boyito","boyito","DET","PRON","4","2","det","discourse","dem","PronType=Dem"],["6","olango","olango","ADV","ADV","2","2","advmod","advmod","yesterday","_"]]},"16":{"comments":["# sent_id = 16","# text = Ti Dewi lohama batade totolu londo le Hasan","# text_en = ‘Dewi took three goats from Hasan.’","# degree_of_spontaneity = elicited"],"rows":[["1","Ti","ti","ADP","ADV","2","2","case","det","pivot","Case=Piv|Gender=Fem"],["2","Dewi","Dewi","PROPN","NOUN","3","0","nsubj:agent","root","name","_"],["3","lohama","hama","VERB","NOUN","0","4","root","amod","actor.real-take","Mood=Ind|Voice=Act"],["4","batade","batade","NOUN","NOUN","3","2","obj:patient","nmod","goat","_"],["5","totolu","totulu","NUM","NUM","4","4","nummod","nummod","three","_"],["6","londo","londo","ADP","DET","8","5","case","det","obl","_"],["7","le","le","ADP","ADV","8","8","case","case","not.pivot","Case=Npiv|Gender=Masc"],["8","Hasan","Hasan","PROPN","NOUN","3","4","obl","conj","name","_"]]},"18":{"comments":["# sent_id = 18","# text = Tete bilindao lo tabuwa boyito olango","# text_en = ‘The woman picked up the cat yesterday.’ (UV1 voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Tete","tete","NOUN","NOUN","2","2","nsubj:patient","obj","cat","_"],["2","bilindao","mindao","VERB","VERB","0","0","root","root","<PV>pick.up","Mood=Ind|Voice=Pat"],["3","lo","lo","ADP","DET","4","4","case","det","npiv","Case=Npiv"],["4","tabuwa","tabuwa","NOUN","NOUN","2","2","obj:agent","obj","woman","_"],["5","boyito","boyito","DET","PRON","4","4","det","det","DEM","PronType=Dem"],["6","olango","olango","ADV","ADV","2","2","obl","advmod","yesterday","_"]]},"19":{"comments":["# sent_id = 19","# text = Wau longilu kopi wole Hasan wawu le Rahmat","# text_en = ‘I drank coffee with Hasan and Rahmat yesterday.’","# degree_of_spontaneity = elicited"],"rows":[["1","Wau","wau","PRON","PRON","2","2","nsubj:agent","nsubj","1sg","Number=Sing|Person=1|PronType=Prs"],["2","longilu","ilu","VERB","VERB","0","0","root","root","AV.rea-drink","Mood=Ind|Voice=Act"],["3","kopi","kopi","NOUN","NOUN","2","2","obj:patient","obj","coffee","_"],["4","wole","wole","ADP","DET","5","5","case","det","obl","_"],["5","Hasan","Hasan","PROPN","NOUN","2","2","obl","obj","name","_"],["6","wawu","wawu","CCONJ","CCONJ","8","8","cc","cc","and","_"],["7","le","le","ADP","ADV","8","8","case","amod","not.pivot","Case=Gen"],["8","Rahmat","Rahmat","PROPN","NOUN","5","5","conj","conj","name","_"]]},"27":{"comments":["# sent_id = 27","# text = Te Hasan totola to tambati mo’opotala","# text_en = ‘Hasan lives in a dangerous place.’","# degree_of_spontaneity = elicited"],"rows":[["1","Te","te","ADP","NOUN","2","3","case","nsubj","piv.masc","Case=Piv|Gender=Masc"],["2","Hasan","Hasan","PROPN","PROPN","3","1","nsubj","nmod","hasan","_"],["3","totola","totola","VERB","VERB","0","0","root","root","live","_"],["4","to","to","ADP","DET","5","5","case","det","obl","_"],["5","tambati","tambati","NOUN","NOUN","3","3","obl","obl","place","_"],["6","mo’opotala","opotala","ADJ","ADJ","5","5","amod","amod","irr-dangerous","Mood=Irr"]]},"5":{"comments":["# sent_id = 5","# text = Binthe hilama lo tabuwa boyito londo talai boyito","# text_en = ‘The woman took the corn from the man.’ (patient voice…’corn’ is subject)","# degree_of_spontaneity = elicited"],"rows":[["1","Binthe","binthe","NOUN","NOUN","2","2","nsubj:patient","obj","corn","_"],["2","hilama","hama","VERB","VERB","0","4","root","acl","<patientvoice.realis>take","Mood=Ind|Voice=Pat"],["3","lo","lo","ADP","VERB","4","4","case","acl","notpivot","Case=Npiv"],["4","tabuwa","tabuwa","NOUN","NOUN","2","0","obj:agent","root","woman","_"],["5","boyito","boyito","DET","PRON","4","7","det","det","dem","PronType=Dem"],["6","londo","londo","ADP","DET","7","7","case","det","obl","_"],["7","talai","talai","NOUN","NOUN","2","2","obl","obj","man","_"],["8","boyito","boyito","DET","PRON","7","7","det","det","dem","PronType=Dem"]]},"6":{"comments":["# sent_id = 6","# text = Te Hasan pilohama li Dewi batade","# text_en = ‘Dewi took the goat from Hasan.’ (Hasan is subject…undergoer 2 voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Te","te","ADP","VERB","2","3","case","obl","pivot","Case=Piv|Gender=Masc"],["2","Hasan","Hasan","PROPN","PROPN","3","3","nsubj:instrument","nsubj","hasan","_"],["3","pilohama","hama","VERB","VERB","0","0","root","root","UV2-take","Mood=Ind|Voice=Ivoc"],["4","li","li","ADP","ADV","5","3","case","advmod","not.pivot","Case=Npiv|Gender=Fem"],["5","Dewi","Dewi","PROPN","NOUN","3","3","obj:agent","obj","dewi","_"],["6","batade","batade","NOUN","NOUN","3","5","iobj:patient","nmod","goat","_"]]},"7":{"comments":["# sent_id = 7","# text = Ami mobuka lo buburu wawu tiliaya","# text_en = ‘We will break the fast (Ramadan) with porridge and tiliaya (traditional food).’","# degree_of_spontaneity = elicited"],"rows":[["1","Ami","ami","PRON","PRON","2","2","nsubj:agent","nsubj","1pl.pivot","Case=Nom|Number=Plur|Person=1|PronType=Prs"],["2","mobuka","buka","VERB","VERB","0","0","root","root","act.irr-break.fast","Mood=Irr|Voice=Act"],["3","lo","lo","ADP","ADV","4","2","case","advmod","notpivot","Case=Npiv"],["4","buburu","buburu","NOUN","NOUN","2","5","obj:patient","nmod","porridge","_"],["5","wawu","wawu","CCONJ","NOUN","6","2","cc","nsubj","coordinator","_"],["6","tiliaya","tiliaya","NOUN","PROPN","4","5","conj","nmod","tiliaya","_"]]},"9":{"comments":["# sent_id = 9","# text = Te Pulu lodehu","# text_en = ‘Pulu fell.’","# degree_of_spontaneity = elicited"],"rows":[["1","Te","te","ADP","ADV","2","2","case","nmod","pivot.masc","Case=Piv|Gender=Masc"],["2","Pulu","pulu","PROPN","NOUN","3","3","nsubj:agent","nsubj","name","_"],["3","lodehu","dehu","VERB","NOUN","0","0","root","root","actor.voice.real-push","Mood=Ind|Voice=Act"]]},"32":{"comments":["# sent_id = 32","# text = Te Pulu wutata li Ati","# text_en = \"Pulu is Ati's sibling\"","# degree_of_spontaneity = elicited"],"rows":[["1","Te","te","ADP","PRON","2","2","case","det","PIV.PROPN.MASC","Case=Piv|Gender=Masc"],["2","Pulu","pulu","PROPN","PROPN","3","3","nsubj","nmod:poss","Pulu","_"],["3","wutata","wutata","NOUN","NOUN","0","5","root","nmod","sibling","_"],["4","li","li","ADP","AUX","5","3","case","det","NPIV.FEM","Case=Gen|Gender=Fem"],["5","Ati","Ati","PROPN","NOUN","3","0","nmod","root","ati","_"]]},"33":{"comments":["# sent_id = 33","# text = Te Pulu londo Limutu","# text_en = \"Pulu is from Limboto\"","# degree_of_spontaneity = elicited"],"rows":[["1","Te","te","ADP","PRON","2","2","case","det","PIV.PROPN.MASC","Case=Piv|Gender=Masc"],["2","Pulu","Pulu","PROPN","PROPN","4","0","nsubj","root","Pulu","_"],["3","londo","londo","ADP","ADP","4","4","case","case","from","_"],["4","Limutu","Limutu","PROPN","PROPN","0","2","root","nmod","Limboto","_"]]},"36":{"comments":["# sent_id = 36","# text = Ti Dewi lo-tubu uponula","# text_en = \"Dewi cooked the fish\" (actor voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Ti","ti","ADP","PRON","2","3","case","nsubj","PIV.FEM","Case=Piv|Gender=Fem"],["2","Dewi","Dewi","PROPN","PROPN","3","1","nsubj:agent","appos","Dewi","_"],["3","lo-tubu","tubu","VERB","VERB","0","0","root","root","AV-cook","Mood=Ind|Voice=Act"],["4","uponula","uponula","NOUN","NOUN","3","3","obj:patient","obj","fish","_"]]},"39":{"comments":["# sent_id = 39","# text = Uponula tilubu li Dewi lo bulonggo","# text_en = \"Dewi cooked the fish in the pan\" (patient voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Uponula","uponula","NOUN","NOUN","2","2","nsubj:patient","nsubj","fish","_"],["2","tilubu","tubu","VERB","ADP","0","4","root","nmod","","Mood=Ind|Voice=Pat"],["3","li","li","ADP","PRON","4","1","case","det","NPIV.FEM","Case=Npiv|Gender=Fem"],["4","Dewi","Dewi","PROPN","PROPN","2","5","obj:agent","obj","Dewi","_"],["5","lo","lo","ADP","NOUN","6","6","case","nmod","","Case=Npiv"],["6","bulonggo","bulonggo","NOUN","NOUN","2","0","iobj:instrument","root","pan","_"]]},"8":{"comments":["# sent_id = 8","# text = Ti Ati lowundudu le Pulu","# text_en = ‘Ati pushed Pulu.’ (Actor voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Ti","ti","ADP","PRON","2","0","case","root","pivot.fem","Case=Piv|Gender=Fem"],["2","Ati","ati","PROPN","NOUN","3","1","nsubj:agent","appos","name","_"],["3","lowundudu","wundudu","VERB","ADJ","0","5","root","amod","actvoice.realis-push","Mood=Ind|Voice=Act"],["4","le","le","ADP","ADJ","5","5","case","amod","nonpivot.masculine","Case=Npiv|Gender=Masc"],["5","Pulu","pulu","PROPN","NOUN","3","1","obj:patient","appos","name","_"]]},"12":{"comments":["# sent_id = 12","# text = Ti Bapu lo-pomulo binthe","# text_en = ‘Grandpa planted corn.’","# degree_of_spontaneity = elicited"],"rows":[["1","Ti","ti","ADP","NOUN","2","3","case","obl","pivot","Case=Piv|Gender=Fem"],["2","Bapu","Bapu","PROPN","NOUN","3","3","nsubj:agent","vocative","grandpa","_"],["3","lo-pomulo","pomulo","VERB","VERB","0","0","root","root","actorvoice.realis-plant","Mood=Ind|Voice=Act"],["4","binthe","binthe","NOUN","NOUN","3","3","obj:patient","obj","corn","_"]]},"22":{"comments":["# sent_id = 22","# text = Wau hemomiyaato mayi bungo lo oyile to wau donggo kikino","# text_en = ‘I used to climb trees when I was a child.’","# degree_of_spontaneity = elicited"],"rows":[["1","Wau","wau","PRON","PRON","2","3","nsubj:agent","nsubj","1sg","Number=Sing|Person=1|PronType=Prs"],["2","hemomiyaato","piyaato","VERB","NOUN","0","3","root","obj","prog-clim","Aspect=Prog|Voice=Act"],["3","mayi","mayi","PART","VERB","2","10","dep","advmod","?","_"],["4","bungo","bungo","NOUN","NOUN","2","3","obj:patient","obj","tree","_"],["5","lo","lo","ADP","NOUN","6","4","case","nmod","connector","_"],["6","oyile","oyile","NOUN","NOUN","4","4","nmod","nmod","mango","_"],["7","to","to","ADP","PUNCT","10","10","case","punct","?","_"],["8","wau","wau","PRON","PRON","10","10","nsubj","nsubj","1sg","Number=Sing|Person=1|PronType=Prs"],["9","donggo","donggo","ADV","ADV","10","10","advmod","advmod","still","_"],["10","kikino","kikino","NOUN","ADJ","2","0","obl","root","small","_"]]},"34":{"comments":["# sent_id = 34","# text = Tiyo lolangi to bulalo","# text_en = \"He swam across the lake\"","# degree_of_spontaneity = elicited"],"rows":[["1","Tiyo","tiyo","PRON","PRON","2","2","nsubj:agent","nsubj","3.SG.PIV","Case=Nom|Number=Sing|Person=3|PronType=Prs"],["2","lolangi","langi","VERB","VERB","0","0","root","root","","Mood=Ind|Voice=Act"],["3","to","to","ADP","NOUN","4","4","case","nmod","","_"],["4","bulalo","bulalo","NOUN","NOUN","2","2","obl","obj","lake","_"]]},"13":{"comments":["# sent_id = 13","# text = Binthe pilomulo li Bapu","# text_en = ‘Grandpa planted corn (corn is subject).’","# degree_of_spontaneity = elicited"],"rows":[["1","Binthe","binthe","NOUN","NOUN","2","2","nsubj:patient","obj","corn","_"],["2","pilomulo","pomulo","VERB","VERB","0","0","root","root","<patient.voice.rea>plant","Mood=Ind|Voice=Pat"],["3","li","li","ADP","PART","4","2","case","advmod","not.pivot","Case=Npiv|Gender=Fem"],["4","Bapu","Bapu","PROPN","NOUN","2","2","obj:agent","vocative","grandpa","_"]]},"14":{"comments":["# sent_id = 14","# text = Ilengi pilo-pomulo li Bapu binthe","# text_en = ‘Grandpa planted corn in the field (field is subject)’","# degree_of_spontaneity = elicited"],"rows":[["1","Ilengi","ilengi","NOUN","NOUN","2","2","nsubj:instrument","obl","field","_"],["2","pilo-pomulo","pomulo","VERB","VERB","0","0","root","root","locationvoice/undergoer2.rea-plant","Mood=Ind|Voice=Ivoc"],["3","li","li","ADP","PART","4","5","case","advmod","not.pivot","Case=Npiv|Gender=Fem"],["4","Bapu","Bapu","PROPN","NOUN","2","5","obj:agent","nmod","grandpa","_"],["5","binthe","binthe","NOUN","NOUN","2","2","iobj:patient","obj","corn","_"]]},"15":{"comments":["# sent_id = 15","# text = Ti Nina kekengo daa","# text_en = ‘Nina is very flirty.’","# degree_of_spontaneity = elicited"],"rows":[["1","Ti","ti","ADP","PROPN","2","2","case","nmod:poss","piv","Case=Piv|Gender=Fem"],["2","Nina","nina","PROPN","NOUN","3","3","nsubj","nsubj","name","_"],["3","kekengo","kekengo","ADJ","VERB","0","0","root","root","flirty","_"],["4","daa","daa","ADV","ADV","3","3","advmod","advmod","very","_"]]},"23":{"comments":["# sent_id = 23","# text = Ti Dewi hemongalipa oile","# text_en = ‘Dewi is peeling mangoes (now).’ (Actor voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Ti","ti","ADP","PROPN","2","3","case","nsubj","piv.f","Case=Piv|Gender=Fem"],["2","Dewi","Dewi","PROPN","PROPN","3","3","nsubj:agent","nsubj","Dewi","_"],["3","hemongalipa","alipo","VERB","VERB","0","0","root","root","AV.prog-peel","Aspect=Prog|Voice=Act"],["4","oile","oile","NOUN","NOUN","3","3","obj:patient","obj","mango","_"]]},"10":{"comments":["# sent_id = 10","# text = Wau longohi salak ode mongololai boyito olango","# text_en = ‘I gave those boys snake fruits yesterday.’","# degree_of_spontaneity = elicited"],"rows":[["1","Wau","wau","PRON","PRON","2","2","nsubj:agent","nsubj","1sg","Number=Sing|Person=1|PronType=Prs"],["2","longohi","ohi","VERB","VERB","0","0","root","root","act.voice.real-give","Mood=Ind|Voice=Act"],["3","salak","salak","NOUN","NOUN","2","2","obj:patient","obj","snake.fruit","_"],["4","ode","ode","ADP","ADP","5","5","case","mark","obl","_"],["5","mongololai","lolai","NOUN","NOUN","2","3","obl","nmod","plural=boy","Number=Plur"],["6","boyito","boyito","DET","PRON","5","3","det","det","dem","PronType=Dem"],["7","olango","olango","ADV","ADV","2","2","advmod","advmod","yesterday","_"]]},"17":{"comments":["# sent_id = 17","# text = Tabuwa boyito lomindao tete olango","# text_en = ‘The woman picked up the cat yesterday.’ (actor voice)","# degree_of_spontaneity = elicited"],"rows":[["1","Tabuwa","tabuwa","NOUN","NOUN","3","3","nsubj:agent","nsubj","woman","_"],["2","boyito","boyito","DET","PRON","1","3","det","obj","DEM","PronType=Dem"],["3","lomindao","mindao","VERB","VERB","0","0","root","root","AV-pick.up","Mood=Ind|Voice=Act"],["4","tete","tete","NOUN","NOUN","3","3","obj:patient","obj","cat","_"],["5","olango","olango","ADV","ADV","3","3","obl","advmod","yesterday","_"]]},"28":{"comments":["# sent_id = 28","# text = Longola tabung boyito mololo","# text_en = \"Why is the girl sad?\"","# degree_of_spontaneity = elicited"],"rows":[["1","Longola","longola","ADV","ADV","4","4","advmod","advmod","why","_"],["2","tabung","tabung","NOUN","NOUN","4","4","nsubj","nsubj","girl","_"],["3","boyito","boyito","DET","DET","2","4","det","det","DEM","PronType=Dem"],["4","mololo","lolo","ADJ","VERB","0","0","root","root","sad-irr","Mood=Irr"]]}};
+const TREEBANK = "Gorontalo-BungoLoLombi";
+const labels = Object.keys(M).sort();
+const tbl = document.getElementById('tbl');
+
+let maxV = 1;
+for (const g of labels)
+  for (const p of labels)
+    if (g !== p && M[g] && M[g][p]) maxV = Math.max(maxV, M[g][p]);
+
+const hrow = tbl.insertRow();
+const corner = document.createElement('th');
+corner.className = 'rh';
+corner.textContent = 'gold \ pred';
+hrow.appendChild(corner);
+for (const p of labels) {
+  const th = document.createElement('th');
+  th.className = 'col-label';
+  th.textContent = p;
+  hrow.appendChild(th);
+}
+
+let sel = null;
+for (const g of labels) {
+  const row = tbl.insertRow();
+  const rh = document.createElement('th');
+  rh.className = 'rh';
+  rh.textContent = g;
+  row.appendChild(rh);
+  for (const p of labels) {
+    const td = row.insertCell();
+    const cnt = (M[g] && M[g][p]) || 0;
+    td.textContent = cnt || '';
+    if (g === p) {
+      td.className = 'diag';
+      td.title = cnt + ' correct';
+    } else if (cnt > 0) {
+      const t = cnt / maxV;
+      const ch = Math.round(255 * (1 - t * 0.8));
+      td.style.background = 'rgb(255,' + ch + ',' + ch + ')';
+      td.id = g + '--' + p;
+      td.className = 'click';
+      td.title = 'gold:' + g + ' → pred:' + p + ': ' + cnt;
+      td.addEventListener('click', (function(gl, pl, c, cell) {
+        return function() { show(gl, pl, c, cell); };
+      })(g, p, cnt, td));
+    }
+  }
+}
+
+function show(gL, pL, cnt, cell) {
+  history.replaceState(null, '', '#' + gL + '--' + pL);
+  if (sel) sel.classList.remove('sel');
+  cell.classList.add('sel');
+  sel = cell;
+  document.getElementById('sel-hdr').textContent =
+    'gold: ' + gL + '  →  pred: ' + pL + '  (' + cnt + ' sentence' + (cnt !== 1 ? 's' : '') + ')';
+  document.getElementById('sentences-section').scrollIntoView({ behavior: 'smooth' });
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const corpus = (TREEBANK.startsWith('UD_') ? TREEBANK : 'UD_' + TREEBANK) + '@2.18';
+  const sents = S[gL + '→' + pL] || [];
+  for (const [sid, tids] of sents) {
+    const sent = SENTS[sid] || {};
+    const grewUrl = 'https://universal.grew.fr/?corpus=' + corpus +
+      '&request=' + encodeURIComponent('pattern { meta.sent_id = "' + sid + '" }');
+    const d = document.createElement('div');
+    d.className = 'pair';
+    d.innerHTML =
+      '<div class="pair-id"><a href="' + grewUrl + '" target="_blank">' + esc(sid) + '</a></div>' +
+      '<div style="overflow-x:auto">' + renderTable(sent.comments, sent.rows, tids) + '</div>';
+    list.appendChild(d);
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const HDRS = ["ID", "FORM", "LEMMA", "UPOS", "UPOS·p", "HEAD", "HEAD·p", "DEPREL", "DEPREL·p", "Gloss", "FEATS"];
+const PRED_COLS = new Set([4, 6, 8]);
+const PRED_GOLD = new Map([[4, 3], [6, 5], [8, 7]]);
+
+function renderTable(comments, rows, tokenIds) {
+  const ids = new Set(tokenIds || []);
+  let h = '';
+  if (comments && comments.length)
+    h += '<div class="sent-comments">' + comments.map(esc).join('<br>') + '</div>';
+  h += '<table class="sent-tbl"><thead><tr>';
+  HDRS.forEach((hdr, i) => {
+    h += '<th' + (PRED_COLS.has(i) ? ' class="pred-col"' : '') + '>' + esc(hdr) + '</th>';
+  });
+  h += '</tr></thead><tbody>';
+  for (const row of rows) {
+    const hl = ids.has(row[0]);
+    h += '<tr' + (hl ? ' class="hl-line"' : '') + '>';
+    row.forEach((cell, i) => {
+      const goldIdx = PRED_GOLD.get(i);
+      const mismatch = goldIdx !== undefined && cell !== row[goldIdx];
+      const cls = (PRED_COLS.has(i) ? 'pred-col' : '') + (mismatch ? ' mismatch' : '');
+      h += '<td' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + '>' + esc(cell) + '</td>';
+    });
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  return h;
+}
+
+if (location.hash) {
+  const cell = document.getElementById(location.hash.slice(1));
+  if (cell) { cell.click(); cell.scrollIntoView({ behavior: 'instant', block: 'center' }); }
+}
+</script>
+</body>
+</html>
