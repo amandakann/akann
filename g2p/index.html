@@ -18,6 +18,11 @@ body { font-family: system-ui, sans-serif; margin: 0; }
 #models .stack { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .ctl .lbl { min-width: 4.5em; }
 .ctl .sep { width: 10px; }
+#ctl { column-gap: 16px; }
+.ctl .sec { display: flex; align-items: baseline; gap: 6px; }
+.ctl .sec.cols { flex: 1 1 0; min-width: 22em; }
+.ctl .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+.ctl .sec.cols .grp { flex: 1 1 0; min-width: 0; }
 .ctl .hint { font-size: 0.75em; color: #777; white-space: nowrap; }
 .ctl button { font: inherit; font-size: 0.85em; padding: 4px 10px; border: 1px solid #bbb; background: #fff; border-radius: 3px; cursor: pointer; }
 .ctl button.on { background: #2c3e50; color: #fff; border-color: #2c3e50; }
@@ -92,15 +97,11 @@ const DATA = {"conditions": ["align", "machamp-source", "machamp-gloss", "macham
      cell: r => `<td class="num">${r.sents ?? '?'}</td>`},
     {key: 'tokens', label: 'tokens', tip: 'Parsed tokens', num: true,
      cell: r => `<td class="num">${r.tokens ?? '?'}</td>`, foot: k => k === 'micro' ? DATA.total_tokens : ''},
-    {key: 'len', label: 'len', tip: 'Mean sentence length: parsed tokens / parsed sentences', num: true,
+    {key: 'len', label: 'len', tip: 'Mean sentence length (tokens / sentences)', num: true,
      cell: r => `<td class="num">${r.len?.toFixed(1) ?? '?'}</td>`},
-    {key: 'morphs', label: 'morph/w', tip: 'Morphemes per glossed word: parts between - = ~ in the gloss '
-       + '(Leipzig-style field first), over non-punctuation words in sentences that pass the gloss filter, '
-       + 'all splits. Measures gloss segmentation, not the language', num: true,
+    {key: 'morphs', label: 'morph/w', tip: 'Morphemes per glossed word (split on - = ~)', num: true,
      cell: r => `<td class="num">${r.morphs?.toFixed(2) ?? ''}</td>`},
-    {key: 'labels', label: 'labels/w', tip: 'Grammatical labels per glossed word, as gloss2feats counts them '
-       + '(lowercase labels included; a fused 3SG counts as 3 + SG), over the same words as morph/w. '
-       + 'High labels/w with low morph/w: inflection glossed without segmentation', num: true,
+    {key: 'labels', label: 'labels/w', tip: 'Gloss labels per glossed word (gloss2feats count)', num: true,
      cell: r => `<td class="num">${r.labels?.toFixed(2) ?? ''}</td>`},
   ];
   const hiddenCols = new Set((hash.get('hide') || '').split(',').filter(c => INFO.some(o => o.key === c)));
@@ -137,10 +138,12 @@ const DATA = {"conditions": ["align", "machamp-source", "machamp-gloss", "macham
 
   function renderControls() {
     const ctl = document.getElementById('ctl');
-    ctl.innerHTML = '<span class="lbl">Metric:</span>' + DATA.metrics.map(m =>
-      `<button data-m="${m}" class="${m === metric ? 'on' : ''}">${DATA.labels[m]}</button>`).join('');
-    ctl.innerHTML += '<span class="sep"></span><span class="lbl">Columns:</span>' + INFO.map(o =>
-      `<button data-c="${o.key}" class="${hiddenCols.has(o.key) ? '' : 'on'}">${o.label}</button>`).join('');
+    // Each label + button group is one box; the Columns buttons wrap inside theirs
+    // (next to their label), not back under "Metric:".
+    ctl.innerHTML = '<span class="sec"><span class="lbl">Metric:</span><span class="grp">' + DATA.metrics.map(m =>
+      `<button data-m="${m}" class="${m === metric ? 'on' : ''}">${DATA.labels[m]}</button>`).join('') + '</span></span>';
+    ctl.innerHTML += '<span class="sec cols"><span class="lbl">Columns:</span><span class="grp">' + INFO.map(o =>
+      `<button data-c="${o.key}" class="${hiddenCols.has(o.key) ? '' : 'on'}">${o.label}</button>`).join('') + '</span></span>';
     ctl.querySelectorAll('button').forEach(b => b.onclick = () => {
       if (b.dataset.m) metric = b.dataset.m;
       else if (hiddenCols.has(b.dataset.c)) hiddenCols.delete(b.dataset.c);
