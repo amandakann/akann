@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gloss2Parse evaluation &middot; subset dev</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; }
+#hdr { padding: 8px 16px; background: #2c3e50; color: #fff; display: flex; align-items: baseline; gap: 16px; }
+#hdr h1 { margin: 0; font-size: 1.1em; }
+#hdr a { color: #cfe3f2; font-size: 0.85em; }
+#pages { font: inherit; font-size: 0.85em; padding: 2px 4px; border-radius: 3px; }
+.ctl { margin: 16px 16px 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+#models { margin-top: 12px; align-items: flex-start; gap: 12px; }
+#models .mlbl { display: flex; flex-direction: column; gap: 6px; }
+#models .mlbl button { padding: 2px 8px; }
+#models .allnone { display: grid; justify-items: start; gap: 4px; }
+#models .stack { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ctl .lbl { min-width: 4.5em; }
+.ctl .sep { width: 10px; }
+#ctl { column-gap: 16px; }
+.ctl .sec { display: flex; align-items: baseline; gap: 6px; }
+.ctl .sec.cols { flex: 1 1 0; min-width: 22em; }
+.ctl .grp { display: flex; flex-wrap: wrap; gap: 6px; }
+.ctl .sec.cols .grp { flex: 1 1 0; min-width: 0; }
+.ctl .hint { font-size: 0.75em; color: #777; white-space: nowrap; }
+.ctl button { font: inherit; font-size: 0.85em; padding: 4px 10px; border: 1px solid #bbb; background: #fff; border-radius: 3px; cursor: pointer; }
+.ctl button.on { background: #2c3e50; color: #fff; border-color: #2c3e50; }
+table.grid { margin: 0; font-size: 0.85em; }
+.grid th, .grid td { padding: 0; border: 1px solid #ddd; }
+.grid th { padding: 3px 8px; font-weight: normal; color: #444; background: #f5f7f8; }
+.grid th::after { content: none; }
+.grid th.corner { font-weight: bold; color: #2c3e50; }
+.grid th.rh { text-align: right; }
+.grid tr:hover td { background: none; }
+.grid td.cell { cursor: pointer; text-align: center; min-width: 5.2em; padding: 4px 8px; font-variant-numeric: tabular-nums; color: #555; }
+.grid td.cell:hover { outline: 2px solid #2980b9; outline-offset: -2px; }
+.grid td.cell.on { background: #2c3e50; color: #fff; }
+.grid td.cell small { display: block; font-size: 0.75em; opacity: 0.7; font-weight: normal; }
+.grid td.empty { background: repeating-linear-gradient(45deg, #fafafa, #fafafa 4px, #f0f0f0 4px, #f0f0f0 8px); }
+table { border-collapse: collapse; font-size: 0.9em; margin: 16px; }
+th { background: #ecf0f1; padding: 6px 12px; border: 1px solid #bbb; text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }
+th:hover { background: #dde4e6; }
+th .model { font-weight: normal; font-size: 0.9em; color: #555; }
+thead th { vertical-align: bottom; }
+th::after { content: '\2003'; opacity: 0.35; }
+th[data-sort="asc"]::after { content: ' \25B2'; opacity: 1; }
+th[data-sort="desc"]::after { content: ' \25BC'; opacity: 1; }
+td { padding: 5px 12px; border: 1px solid #ddd; }
+tr:hover td { background: #f5f5f5; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.best { font-weight: bold; background: #e8f4ea; }
+td.missing { color: #aaa; }
+.partial { cursor: help; }
+tfoot td { font-weight: bold; border-top: 2px solid #bbb; background: #f0f4f6; }
+tfoot td.best { background: #d6ecda; }
+a { color: #2980b9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="hdr"><h1>Gloss2Parse evaluation &middot; subset dev</h1><a href="../../index.html">&larr; full evaluation</a><select id="pages" onchange="if (this.value) location.href = this.value"><option value="">model pages&hellip;</option><optgroup label="LLM"><option value="llm/gloss_tl_gemini3.8-flash-low-batch/index.html">gloss_tl_gemini3.8-flash-low-batch</option><option value="llm/gloss_tl_gemini4-hydrogen-low-batch/index.html">gloss_tl_gemini4-hydrogen-low-batch</option><option value="llm/zero_gemini3.8-flash-low-batch/index.html">zero_gemini3.8-flash-low-batch</option><option value="llm/zero_gemini4-hydrogen-low-batch/index.html">zero_gemini4-hydrogen-low-batch</option></optgroup></select></div>
+<div id="ctl" class="ctl"></div>
+<div id="models" class="ctl"></div>
+<table><thead></thead><tbody></tbody><tfoot></tfoot></table>
+<script>
+const DATA = {"conditions": ["llm-zero_gemini3.8-flash-low-batch", "llm-zero_gemini4-hydrogen-low-batch", "llm-gloss_tl_gemini3.8-flash-low-batch", "llm-gloss_tl_gemini4-hydrogen-low-batch"], "heads": [["llm-zero", "Gemini 3.8 Flash"], ["llm-zero", "gemini4-hydrogen-low-batch"], ["llm-gloss_tl", "Gemini 3.8 Flash"], ["llm-gloss_tl", "gemini4-hydrogen-low-batch"]], "grids": [{"label": "LLM", "cols": [["zero", "form only"], ["gloss_tl", "form + gloss + language name + translation"]], "rows": [["Gemini 3.8 Flash", "--name-suffix _gemini3.8-flash-low-batch"], ["gemini4-hydrogen-low-batch", "--name-suffix _gemini4-hydrogen-low-batch"]], "cells": [[0, 2], [1, 3]]}], "default_shown": [], "metrics": ["upos", "uas", "las", "clas", "corelas", "deprel"], "labels": {"upos": "UPOS", "uas": "UAS", "las": "LAS", "clas": "CLAS", "corelas": "CoreLAS", "deprel": "deprel"}, "rows": [{"name": "dar", "treebank": "Dargwa-Mehweb", "group": "dev", "gloss": "lgr", "speakers": 370000, "joshi": 0, "family": "Nakh-Daghestanian", "cc": 211571, "sents": 915, "tokens": 4341, "len": 4.7, "morphs": 2.12, "labels": 1.85, "cells": [{"upos": 0.7622667588113338, "uas": 0.7221838286109191, "las": 0.5862704445980189, "clas": 0.5680564071122011, "corelas": 0.6261298274445357, "deprel": 0.6825616217461414, "links": {"upos": "llm/zero_gemini3.8-flash-low-batch/upos/dar.html", "deprel": "llm/zero_gemini3.8-flash-low-batch/deprel/dar.html"}}, {"upos": 0.7005298318359825, "uas": 0.6613683483068418, "las": 0.5236120709513937, "clas": 0.5015328019619865, "corelas": 0.5702547247329499, "deprel": 0.6443215848882746, "links": {"upos": "llm/zero_gemini4-hydrogen-low-batch/upos/dar.html", "deprel": "llm/zero_gemini4-hydrogen-low-batch/deprel/dar.html"}}, {"upos": 0.9163787145818936, "uas": 0.8958765261460493, "las": 0.7949781156415573, "clas": 0.7832618025751072, "corelas": 0.8373048479868529, "deprel": 0.8320663441603318, "links": {"upos": "llm/gloss_tl_gemini3.8-flash-low-batch/upos/dar.html", "deprel": "llm/gloss_tl_gemini3.8-flash-low-batch/deprel/dar.html"}}, {"upos": 0.9232895646164478, "uas": 0.9096982262151578, "las": 0.8373646625201566, "clas": 0.8329245861434703, "corelas": 0.8845521774856204, "deprel": 0.8707671043538355, "links": {"upos": "llm/gloss_tl_gemini4-hydrogen-low-batch/upos/dar.html", "deprel": "llm/gloss_tl_gemini4-hydrogen-low-batch/deprel/dar.html"}}]}, {"name": "gun", "treebank": "Mbya_Guarani-Thomas_dev", "group": "dev", "gloss": "lgr", "speakers": 15000, "joshi": null, "family": "Tupian", "cc": null, "sents": 98, "tokens": 1318, "len": 13.4, "morphs": 1.65, "labels": 1.37, "cells": [{"upos": 0.8770864946889226, "uas": 0.7405159332321699, "las": 0.5622154779969651, "clas": 0.5484293193717278, "corelas": 0.7777777777777778, "deprel": 0.6911987860394537, "links": {"upos": "llm/zero_gemini3.8-flash-low-batch/upos/gun.html", "deprel": "llm/zero_gemini3.8-flash-low-batch/deprel/gun.html"}}, {"upos": 0.8573596358118362, "uas": 0.7981790591805766, "las": 0.590288315629742, "clas": 0.56282722513089, "corelas": 0.8037037037037037, "deprel": 0.6934749620637329, "links": {"upos": "llm/zero_gemini4-hydrogen-low-batch/upos/gun.html", "deprel": "llm/zero_gemini4-hydrogen-low-batch/deprel/gun.html"}}, {"upos": 0.9021244309559939, "uas": 0.7632776934749621, "las": 0.6138088012139605, "clas": 0.6256544502617801, "corelas": 0.8296296296296296, "deprel": 0.7450682852807283, "links": {"upos": "llm/gloss_tl_gemini3.8-flash-low-batch/upos/gun.html", "deprel": "llm/gloss_tl_gemini3.8-flash-low-batch/deprel/gun.html"}}, {"upos": 0.8952959028831563, "uas": 0.8050075872534143, "las": 0.6206373292867982, "clas": 0.5759162303664922, "corelas": 0.8296296296296296, "deprel": 0.7268588770864947, "links": {"upos": "llm/gloss_tl_gemini4-hydrogen-low-batch/upos/gun.html", "deprel": "llm/gloss_tl_gemini4-hydrogen-low-batch/deprel/gun.html"}}]}, {"name": "sab", "treebank": "Bokota-ChibErgIS", "group": "dev", "gloss": "lgr", "speakers": 18000, "joshi": 0, "family": "Chibchan", "cc": 23436, "sents": 406, "tokens": 2713, "len": 6.7, "morphs": 1.19, "labels": 0.62, "cells": [{"upos": 0.6380390711389605, "uas": 0.5377810541835606, "las": 0.39255436785845926, "clas": 0.3503605769230769, "corelas": 0.4421965317919075, "deprel": 0.5436785845927018, "links": {"upos": "llm/zero_gemini3.8-flash-low-batch/upos/sab.html", "deprel": "llm/zero_gemini3.8-flash-low-batch/deprel/sab.html"}}, {"upos": 0.49502395871728716, "uas": 0.40619240692959824, "las": 0.2406929598230741, "clas": 0.2169471153846154, "corelas": 0.30539499036608864, "deprel": 0.42867674161444896, "links": {"upos": "llm/zero_gemini4-hydrogen-low-batch/upos/sab.html", "deprel": "llm/zero_gemini4-hydrogen-low-batch/deprel/sab.html"}}, {"upos": 0.9432362698120162, "uas": 0.8872097309251751, "las": 0.7932178400294877, "clas": 0.7836538461538461, "corelas": 0.9171483622350675, "deprel": 0.8418724659049023, "links": {"upos": "llm/gloss_tl_gemini3.8-flash-low-batch/upos/sab.html", "deprel": "llm/gloss_tl_gemini3.8-flash-low-batch/deprel/sab.html"}}, {"upos": 0.9428676741614449, "uas": 0.8835237744194618, "las": 0.77994839660892, "clas": 0.7746394230769231, "corelas": 0.9036608863198459, "deprel": 0.8367121267969038, "links": {"upos": "llm/gloss_tl_gemini4-hydrogen-low-batch/upos/sab.html", "deprel": "llm/gloss_tl_gemini4-hydrogen-low-batch/deprel/sab.html"}}]}, {"name": "yrk", "treebank": "Nenets-Tundra", "group": "dev", "gloss": "both", "speakers": 22000, "joshi": 0, "family": "Uralic", "cc": 62085, "sents": 170, "tokens": 1272, "len": 7.5, "morphs": 1.6, "labels": 1.4, "cells": [{"upos": 0.7287735849056604, "uas": 0.6800314465408805, "las": 0.5110062893081762, "clas": 0.4814432989690722, "corelas": 0.7348242811501597, "deprel": 0.5927672955974843, "links": {"upos": "llm/zero_gemini3.8-flash-low-batch/upos/yrk.html", "deprel": "llm/zero_gemini3.8-flash-low-batch/deprel/yrk.html"}}, {"upos": 0.785377358490566, "uas": 0.7272012578616353, "las": 0.6045597484276729, "clas": 0.5639175257731959, "corelas": 0.8146964856230032, "deprel": 0.6878930817610063, "links": {"upos": "llm/zero_gemini4-hydrogen-low-batch/upos/yrk.html", "deprel": "llm/zero_gemini4-hydrogen-low-batch/deprel/yrk.html"}}, {"upos": 0.8569182389937107, "uas": 0.7625786163522013, "las": 0.6289308176100629, "clas": 0.6206185567010309, "corelas": 0.8945686900958466, "deprel": 0.675314465408805, "links": {"upos": "llm/gloss_tl_gemini3.8-flash-low-batch/upos/yrk.html", "deprel": "llm/gloss_tl_gemini3.8-flash-low-batch/deprel/yrk.html"}}, {"upos": 0.8553459119496856, "uas": 0.8325471698113207, "las": 0.7224842767295597, "clas": 0.6896907216494845, "corelas": 0.9041533546325878, "deprel": 0.7665094339622641, "links": {"upos": "llm/gloss_tl_gemini4-hydrogen-low-batch/upos/yrk.html", "deprel": "llm/gloss_tl_gemini4-hydrogen-low-batch/deprel/yrk.html"}}]}], "total_tokens": 9644, "avgs": {"macro": [{"upos": 0.7515414773862193, "uas": 0.6701280656418825, "las": 0.5130116449404049, "clas": 0.48707240059401946, "corelas": 0.6452321045410951, "deprel": 0.6275515719939453}, {"upos": 0.7095726962139179, "uas": 0.648235268069663, "las": 0.4897882737079707, "clas": 0.4613061670626719, "corelas": 0.6235124761064363, "deprel": 0.6135915925818657}, {"upos": 0.9046644135859037, "uas": 0.827235641724597, "las": 0.7077338936237672, "clas": 0.7032971639229411, "corelas": 0.8696628824868491, "deprel": 0.7735803901886918}, {"upos": 0.9041997634026837, "uas": 0.8576941894248387, "las": 0.7401086662863586, "clas": 0.7182927403090925, "corelas": 0.8804990120169209, "deprel": 0.8002118855498745}], "micro": [{"upos": 0.7385939444214019, "uas": 0.6672542513479884, "las": 0.5185607631688096, "clas": 0.4987987987987988, "corelas": 0.5975339087546239, "deprel": 0.6328287017834924}, {"upos": 0.6753421816673579, "uas": 0.6169639153878059, "las": 0.4638116963915388, "clas": 0.4465465465465465, "corelas": 0.5368680641183724, "deprel": 0.5961219411032767}, {"upos": 0.9141435089174617, "uas": 0.8577353795105765, "las": 0.7478224802986313, "clas": 0.7415915915915916, "corelas": 0.861652281134402, "deprel": 0.8022604728328494}, {"upos": 0.9160099543757777, "uas": 0.8778515138946495, "las": 0.7764413106594774, "clas": 0.7680180180180181, "corelas": 0.8872996300863132, "deprel": 0.8277685607631688}]}, "coverage": [4, 4, 4, 4]};
+(function () {
+  const conds = DATA.conditions;
+  const table = document.querySelector('table');
+  const hash = new URLSearchParams(location.hash.slice(1));
+  let metric = hash.get('metric') || 'las';
+  if (!DATA.metrics.includes(metric)) metric = 'las';
+  // Shown conditions (model selector), kept in the URL hash as show=a,b.
+  const shownList = hash.has('show') ? hash.get('show').split(',').filter(c => conds.includes(c))
+    : (DATA.default_shown.length ? DATA.default_shown : conds);
+  const hidden = new Set(conds.filter(c => !shownList.includes(c)));
+  // Info (non-score) columns after the always-shown name column; foot(k) fills the
+  // macro/micro footer. Hidden ones are kept in the URL hash as hide=a,b.
+  // 28250000 -> 28.3M, 940000 -> 940k (the full count is the cell's tooltip and sort value).
+  const compact = n => n == null ? '' : n >= 1e9 ? +(n / 1e9).toPrecision(3) + 'B'
+    : n >= 1e6 ? +(n / 1e6).toPrecision(3) + 'M' : n >= 1e3 ? +(n / 1e3).toPrecision(3) + 'k' : String(n);
+  const INFO = [
+    {key: 'group', label: 'group', tip: 'Manifest group (MaChAmp fold)', cell: r => `<td>${r.group}</td>`},
+    {key: 'treebank', label: 'treebank', cell: r => `<td>${r.treebank}</td>`,
+     foot: () => `${DATA.rows.length} treebanks`},
+    {key: 'family', label: 'family', tip: 'Top-level language family (qwanqwa)', cell: r => `<td>${r.family ?? ''}</td>`},
+    {key: 'speakers', label: 'speakers', tip: 'Speaker count (qwanqwa)', num: true,
+     cell: r => `<td class="num" data-v="${r.speakers ?? ''}" title="${r.speakers?.toLocaleString('en') ?? 'unknown'}">${compact(r.speakers)}</td>`},
+    {key: 'joshi', label: 'Joshi', tip: 'Joshi et al. (2020) resource class, 0 (left behind) to 5 (winners) (qwanqwa)', num: true,
+     cell: r => `<td class="num">${r.joshi ?? ''}</td>`},
+    {key: 'cc', label: 'CC', tip: 'CommonCrawl data size', num: true,
+     cell: r => `<td class="num" data-v="${r.cc ?? ''}" title="${r.cc?.toLocaleString('en') ?? 'unknown'}">${compact(r.cc)}</td>`},
+    {key: 'gloss', label: 'gloss', tip: 'Gloss fields in the manifest: lgr (Leipzig-style), wbw (word-by-word) or both',
+     cell: r => `<td>${r.gloss ?? ''}</td>`},
+    {key: 'sents', label: 'sents', tip: 'Parsed sentences', num: true,
+     cell: r => `<td class="num">${r.sents ?? '?'}</td>`},
+    {key: 'tokens', label: 'tokens', tip: 'Parsed tokens', num: true,
+     cell: r => `<td class="num">${r.tokens ?? '?'}</td>`, foot: k => k === 'micro' ? DATA.total_tokens : ''},
+    {key: 'len', label: 'len', tip: 'Mean sentence length (tokens / sentences)', num: true,
+     cell: r => `<td class="num">${r.len?.toFixed(1) ?? '?'}</td>`},
+    {key: 'morphs', label: 'morph/w', tip: 'Morphemes per glossed word (split on - = ~)', num: true,
+     cell: r => `<td class="num">${r.morphs?.toFixed(2) ?? ''}</td>`},
+    {key: 'labels', label: 'labels/w', tip: 'Gloss labels per glossed word (gloss2feats count)', num: true,
+     cell: r => `<td class="num">${r.labels?.toFixed(2) ?? ''}</td>`},
+  ];
+  const hiddenCols = new Set((hash.get('hide') || '').split(',').filter(c => INFO.some(o => o.key === c)));
+  // Sort by key ('name', an INFO key or a condition), so it
+  // survives columns being hidden.
+  let sortKey = null, sortDir = 1;
+
+  function saveHash() {
+    const h = new URLSearchParams({metric});
+    h.set('show', conds.filter(c => !hidden.has(c)).join(','));
+    if (hiddenCols.size) h.set('hide', INFO.filter(o => hiddenCols.has(o.key)).map(o => o.key).join(','));
+    history.replaceState(null, '', '#' + h.toString().replace(/%2C/g, ','));
+  }
+
+  const fmt = (v) => v == null ? '-' : (v * 100).toFixed(1) + '%';
+  // partial[i]: column i's value is a partial average (shown with an asterisk,
+  // never highlighted as best, since it covers fewer treebanks).
+  function cells(vals, links, partial, coverage) {
+    const best = Math.max(...vals.filter((v, i) => v != null && !(partial && partial[i])));
+    return vals.map((v, i) => {
+      let txt = fmt(v);
+      if (links && links[i]) txt = `<a href="${links[i]}">${txt}</a>`;
+      let cls = 'num' + (v === best ? ' best' : '') + (v == null ? ' missing' : '');
+      let title = '';
+      if (partial && partial[i] && v != null) {
+        txt += '*';
+        cls += ' partial';
+        title = ` title="partial average: ${coverage[i]} of ${DATA.rows.length} treebanks"`;
+      }
+      return `<td class="${cls}"${title}>${txt}</td>`;
+    }).join('');
+  }
+  const partial = DATA.coverage.map(n => n < DATA.rows.length);
+
+  function renderControls() {
+    const ctl = document.getElementById('ctl');
+    // Each label + button group is one box; the Columns buttons wrap inside theirs
+    // (next to their label), not back under "Metric:".
+    ctl.innerHTML = '<span class="sec"><span class="lbl">Metric:</span><span class="grp">' + DATA.metrics.map(m =>
+      `<button data-m="${m}" class="${m === metric ? 'on' : ''}">${DATA.labels[m]}</button>`).join('') + '</span></span>';
+    ctl.innerHTML += '<span class="sec cols"><span class="lbl">Columns:</span><span class="grp">' + INFO.map(o =>
+      `<button data-c="${o.key}" class="${hiddenCols.has(o.key) ? '' : 'on'}">${o.label}</button>`).join('') + '</span></span>';
+    ctl.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.m) metric = b.dataset.m;
+      else if (hiddenCols.has(b.dataset.c)) hiddenCols.delete(b.dataset.c);
+      else hiddenCols.add(b.dataset.c);
+      saveHash(); render();
+    });
+
+    // Model selector: per tool a grid of conditions (columns) x models (rows). Each
+    // cell toggles one run and shows its macro average for the current metric; a
+    // row/column/corner header toggles every run in it.
+    const models = document.getElementById('models');
+    const groups = [];   // condition indices toggled by each header, by data-h
+    const hdr = (ids, label, tip, cls) => {
+      groups.push(ids);
+      return `<th class="${cls}" data-h="${groups.length - 1}" title="${tip}">${label}</th>`;
+    };
+    const avg = (i) => DATA.avgs.macro[i][metric];
+    const html = DATA.grids.map(g => {
+      const ids = g.cells.flat().filter(i => i != null);
+      let h = '<table class="grid"><tr>' +
+        hdr(ids, g.label, `toggle all ${g.label}`, 'corner') +
+        g.cols.map(([c, tip], ci) => hdr(g.cells.map(r => r[ci]).filter(i => i != null), c, tip, 'ch')).join('') +
+        '</tr>';
+      g.rows.forEach(([m, tip], ri) => {
+        h += '<tr>' + hdr(g.cells[ri].filter(i => i != null), m, tip, 'rh') +
+          g.cells[ri].map((i, ci) => {
+            if (i == null) return '<td class="empty"></td>';
+            const v = avg(i);
+            const cls = 'cell' + (hidden.has(conds[i]) ? '' : ' on');
+            return `<td class="${cls}" data-i="${i}">` +
+              `${fmt(v)}${partial[i] && v != null ? '*' : ''}<small>${DATA.coverage[i]} tb</small></td>`;
+          }).join('') + '</tr>';
+      });
+      return h + '</table>';
+    });
+    // The tallest grid (the LLM one) stands alone; the others are stacked in one
+    // column beside it to save width.
+    const tall = DATA.grids.reduce((b, g, i) => g.rows.length > DATA.grids[b].rows.length ? i : b, 0);
+    const rest = html.filter((_, i) => i !== tall);
+    const stack = rest.length ? `<div class="stack">${rest.join('')}</div>` : '';
+    models.innerHTML = '<span class="lbl mlbl">Models:<span class="allnone"><button data-all="1">all</button>' +
+      '<button data-all="0">none</button></span>' +
+      `<span class="hint">Cells:<br>macro ${DATA.labels[metric]}<br>(* = partial)</span></span>` +
+      (tall === 0 ? html[tall] + stack : stack + html[tall]);
+    const toggle = (ids) => {
+      const cs = ids.map(i => conds[i]);
+      if (cs.every(c => !hidden.has(c))) cs.forEach(c => hidden.add(c));
+      else cs.forEach(c => hidden.delete(c));
+      saveHash(); render();
+    };
+    models.querySelectorAll('td.cell').forEach(td => td.onclick = () => toggle([+td.dataset.i]));
+    models.querySelectorAll('th[data-h]').forEach(th => th.onclick = () => toggle(groups[th.dataset.h]));
+    models.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.all === '1') hidden.clear();
+      else conds.forEach(c => hidden.add(c));
+      saveHash(); render();
+    });
+  }
+
+  function render() {
+    renderControls();
+    const vis = conds.map((c, i) => i).filter(i => !hidden.has(conds[i]));
+    const pick = (arr) => vis.map(i => arr[i]);
+    const visPartial = pick(partial);
+    const visCoverage = pick(DATA.coverage);
+    const info = INFO.filter(o => !hiddenCols.has(o.key));
+    const keys = ['name', ...info.map(o => o.key), ...pick(conds)];
+
+    table.tHead.innerHTML = '<tr><th>name</th>' +
+      info.map(o => `<th${o.tip ? ` title="${o.tip}"` : ''}>${o.label}</th>`).join('') +
+      vis.map(i => `<th title="${conds[i]}">${DATA.heads[i][0]}` +
+        (DATA.heads[i][1] ? `<br><span class="model">${DATA.heads[i][1]}</span>` : '') + '</th>').join('') + '</tr>';
+    table.tBodies[0].innerHTML = DATA.rows.map(r =>
+      `<tr><td>${r.name}</td>` + info.map(o => o.cell(r)).join('') +
+      cells(pick(r.cells).map(c => c ? c[metric] : null), pick(r.cells).map(c => c ? c.links[metric] : null)) + '</tr>').join('');
+    table.tFoot.innerHTML = ['macro', 'micro'].map(k =>
+      `<tr><td>${k} avg</td>` +
+      info.map(o => `<td${o.num ? ' class="num"' : ''}>${o.foot ? o.foot(k) : ''}</td>`).join('') +
+      cells(pick(DATA.avgs[k]).map(a => a[metric]), null, visPartial, visCoverage) + '</tr>').join('');
+
+    const headers = Array.from(table.tHead.rows[0].cells);
+    headers.forEach((th, idx) => th.onclick = () => {
+      sortDir = (sortKey === keys[idx]) ? -sortDir : 1; sortKey = keys[idx]; sort(keys);
+    });
+    if (keys.includes(sortKey)) sort(keys);
+  }
+
+  function sort(keys) {
+    const col = keys.indexOf(sortKey);
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    rows.sort((a, b) => {
+      const val = c => (c.dataset.v ?? c.textContent).trim();  // data-v: sort value of a formatted cell
+      const at = val(a.cells[col]), bt = val(b.cells[col]);
+      const an = parseFloat(at), bn = parseFloat(bt);
+      return (!isNaN(an) && !isNaN(bn) ? an - bn : at.localeCompare(bt)) * sortDir;
+    });
+    rows.forEach(r => tbody.appendChild(r));
+    const headers = Array.from(table.tHead.rows[0].cells);
+    headers.forEach(h => h.removeAttribute('data-sort'));
+    headers[col].setAttribute('data-sort', sortDir > 0 ? 'asc' : 'desc');
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
