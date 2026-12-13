@@ -27,9 +27,12 @@ body { font-family: system-ui, sans-serif; margin: 0; }
 .ctl .sep { width: 10px; }
 #ctl { column-gap: 16px; }
 .ctl .sec { display: flex; align-items: baseline; gap: 6px; }
-.ctl .sec.cols { flex: 1 1 0; min-width: 22em; }
+.colmenu { position: relative; }
+.colmenu .panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 10; background: #fff;
+  border: 1px solid #bbb; border-radius: 4px; box-shadow: 0 4px 14px rgba(0,0,0,0.15); padding: 8px;
+  display: grid; grid-template-columns: repeat(3, auto); gap: 4px; width: max-content; }
+.colmenu .panel button { text-align: left; }
 .ctl .grp { display: flex; flex-wrap: wrap; gap: 6px; }
-.ctl .sec.cols .grp { flex: 1 1 0; min-width: 0; }
 .ctl .hint { font-size: 0.75em; color: #777; white-space: nowrap; }
 .ctl button { font: inherit; font-size: 0.85em; padding: 4px 10px; border: 1px solid #bbb; background: #fff; border-radius: 3px; cursor: pointer; }
 .ctl button.on { background: #2c3e50; color: #fff; border-color: #2c3e50; }
@@ -130,6 +133,11 @@ const DATA = {"conditions": ["align", "machamp-source", "machamp-gloss", "macham
   // Sort by key ('name', an INFO key or a condition), so it
   // survives columns being hidden.
   let sortKey = null, sortDir = 1;
+  // Columns dropdown open (not kept in the hash).
+  let colsOpen = false;
+  const closeCols = () => { if (colsOpen) { colsOpen = false; renderControls(); } };
+  document.addEventListener('click', closeCols);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCols(); });
   // Score colour grading (hash color=row|col|all; absent = off): a red-to-green
   // background scaled between the lowest and highest score of each row, each column,
   // or the whole table. Ranges come from the treebank rows; the footer averages are
@@ -203,19 +211,27 @@ const DATA = {"conditions": ["align", "machamp-source", "machamp-gloss", "macham
 
   function renderControls() {
     const ctl = document.getElementById('ctl');
-    // Each label + button group is one box; the Columns buttons wrap inside theirs
-    // (next to their label), not back under "Metric:".
+    // One compact line: Metric, Values, Colour, then a Columns button whose
+    // dropdown panel (overlapping the page, open state kept across re-renders) holds
+    // the info column toggles; it closes on a click outside it or on Escape.
     ctl.innerHTML = '<span class="sec"><span class="lbl">Metric:</span><span class="grp">' + DATA.metrics.map(m =>
       `<button data-m="${m}" class="${m === metric ? 'on' : ''}">${DATA.labels[m]}</button>`).join('') + '</span></span>';
-    ctl.innerHTML += '<span class="sec cols"><span class="lbl">Columns:</span><span class="grp">' + INFO.map(o =>
-      `<button data-c="${o.key}" class="${hiddenCols.has(o.key) ? '' : 'on'}">${o.label}</button>`).join('') + '</span></span>';
     ctl.innerHTML += '<span class="sec"><span class="lbl">Values:</span><span class="grp">' +
       `<button data-d="0" title="scores" class="${delta ? '' : 'on'}">score</button>` +
       `<button data-d="1" title="difference from the same model's zero (LLM) / source (MaChAmp) run, in points; blank without one" ` +
       `class="${delta ? 'on' : ''}">Δ zero/source</button></span></span>`;
     ctl.innerHTML += '<span class="sec"><span class="lbl">Colour:</span><span class="grp">' + COLORS.map(([k, label, tip]) =>
       `<button data-g="${k}" title="${tip}" class="${k === color ? 'on' : ''}">${label}</button>`).join('') + '</span></span>';
+    const nShown = INFO.filter(o => !hiddenCols.has(o.key)).length;
+    ctl.innerHTML += '<span class="sec colmenu">' +
+      `<button data-menu="1" class="${colsOpen ? 'on' : ''}" title="show or hide info columns">⚙ Columns (${nShown}/${INFO.length}) ${colsOpen ? '▴' : '▾'}</button>` +
+      (colsOpen ? '<span class="panel">' + INFO.map(o =>
+        `<button data-c="${o.key}"${o.tip ? ` title="${o.tip}"` : ''} class="${hiddenCols.has(o.key) ? '' : 'on'}">${o.label}</button>`).join('') +
+        '</span>' : '') + '</span>';
+    const menu = ctl.querySelector('.colmenu');
+    menu.onclick = e => e.stopPropagation();   // clicks inside never count as "outside"
     ctl.querySelectorAll('button').forEach(b => b.onclick = () => {
+      if (b.dataset.menu) { colsOpen = !colsOpen; renderControls(); return; }
       if (b.dataset.m) metric = b.dataset.m;
       else if (b.dataset.g !== undefined) color = b.dataset.g;
       else if (b.dataset.d !== undefined) delta = b.dataset.d === '1';
